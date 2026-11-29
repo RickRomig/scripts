@@ -7,8 +7,8 @@
 # Author       : Copyright © 2025 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 14 Feb 2025
-# Updated      : 30 Oct 2026
-# Version      : 4.3.26303
+# Updated      : 28 Nov 2026
+# Version      : 4.4.26332
 # Comments     :
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -28,17 +28,15 @@
 . ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
 
 connect_server() {
-	local -r server="${1}.local"
 	printf "%sConnecting to %s ...%s\n" "$lightyellow" "$server" "$normal"
 	ssh "$server"
-	return 0
+	return "$?"
 }
 
 connect_server_x() {
-	local -r server="${1}.local"
 	printf "%sConnecting to %s (X11 forwarding) ...%s\n" "$lightyellow" "$server" "$normal"
 	ssh -X "$server"
-	return 0
+	return "$?"
 }
 
 select_server() {
@@ -69,31 +67,32 @@ select_server() {
 		probook-6570
 		hp-probook-6570
 		hp-850-g3
-		hp-2560p e-475m
+		hp-2560p
+		e-475m
 	)
 	local server
 	server=$($fmenu "Choose the remote server: " < <(printf "%s\n" "${servers[@]}"))
-	if [[ "$local_host" == "$server" ]]; then
-		printf "Attempting to connect to local client.\n" >&2
+	if [[ -z "$server" ]]; then
+		printf "%s No server selected.\n" "$RED_WARNING" >&2
+		return "$E_MISSING_ARG"
+	elif [[ "$local_host" == "$server" ]]; then
+		printf "%s Attempting to connect to local client.\n" "$RED_WARNING" >&2
 		return "$E_INVALID_HOST"
 	fi
-	if [[ -z "$server" ]]; then
-		printf "No server selected.\n"
-		return "$E_MISSING_ARG"
-	fi
+	server+=.local
 	if default_no "Enable X11 forwarding?"; then
 		printf '\e[A\e[K'
-		connect_server_x "$server"
+		connect_server_x
 	else
 		printf '\e[A\e[K'
-		connect_server "$server"
+		connect_server
 	fi
-	return 0
+	return "$?"
 }
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="4.3.26303"
+	local -r version="4.4.26332"
 	local -i exit_code=0
 	check_package fzf
 	clearscreen
