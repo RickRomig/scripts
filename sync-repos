@@ -7,8 +7,8 @@
 # Author       : Copyright © 2025 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail | rick.romig@mymetronet.net
 # Created      : 10 Aug 2025
-# Updated      : 30 Oct 2026
-# Version      : 3.8.26303
+# Updated      : 29 Nov 2026
+# Version      : 3.9.26333
 # Comments     :
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -25,13 +25,14 @@
 ###############################################################################
 
 # shellcheck source=/home/rick/bin/files/functionlib.bash
-. ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
+. ~/bin/files/functionlib.bash || {
+	printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"
+	exit 1
+}
 
 help() {
-	local -r script="$1"
-	local -r version-"$2"
-	local -ri errcode="${3:-1}"
-	local -r updated="30 Oct 2026"
+	local -ri errcode="${1:-1}"
+	local -r updated="29 Nov 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
 	Synchronixe Git repositories and work directories between local computers.
@@ -47,7 +48,6 @@ help() {
 }
 
 valid_host() {
-	local -r local_host="$1"
 	case "$local_host" in
 		hp-800g2-sff|hp-850-g3|hp-8300-usdt )
 			return "$TRUE" ;;
@@ -58,7 +58,7 @@ valid_host() {
 
 transfer_status() {
 	local -ri xfr_status="$1"
-	if [[ "$xfr_status" -gt 0 ]]; then
+	if (( xfr_status > 0 )); then
 		printf "%s A transfer failed. Code: %d. Check network status.\n" "$RED_ERROR" "$xfr_status" >&2
 		return "$xfr_status"
 	fi
@@ -70,9 +70,10 @@ transfer() {
 	local -ri host_ip="$1"
 	local -r remote_host="$2"
 	local -i ip_addr
+	local -i code=0
 	ip_addr="$(local_ip)"
 	# Skip local machine:
-	if [[ "$ip_addr" == "$host_ip" ]]; then
+	if (( ip_addr == host_ip )); then
 		printf "%sSkipping %s (local client)%s\n\n" "$green" "$remote_host" "$normal"
 		return "$E_INVALID_HOST"
 	fi
@@ -80,61 +81,63 @@ transfer() {
 	printf "%sChecking for %s...%s\n" "$green" "$remote_host" "$normal"
 	if ping -c 3 "$LOCALNET.$host_ip" >/dev/null 2>&1; then
 		printf "...Syncing to %s\n" "$remote_host"
-		sync_script "$host_ip"
+		sync_script
+		code="$?"
 		printf "\n... %s Synced!\n\n" "$remote_host"
 	else
 		printf "\n...Skipping %s! Not on network.\n\n" "$remote_host"
 	fi
-	return 0
+	return "$code"
 }
 
 sync_script() {
-	local -ri hostip="$1"
-
 	printf "\n%sSyncing Git Repositories...%s\n" "$orange" "$normal"
-	rsync -avh --delete "$HOME"/gitea/ "$LOCALNET.$hostip":gitea/
+	rsync -avh --delete ~/gitea/ "$LOCALNET.$host_ip":gitea/
 	transfer_status "$?"
 
 	printf "\n%sSyncing Projects Repositories...%s\n" "$orange" "$normal"
-	rsync -avh --delete "$HOME"/Projects/ "$LOCALNET.$hostip":Projects/
+	rsync -avh --delete ~/Projects/ "$LOCALNET.$host_ip":Projects/
 	transfer_status "$?"
 
 	printf "\n%sSyncing Deb Packages...%s\n" "$orange" "$normal"
-	rsync -avh --delete "$HOME"/debpkgs/  "$LOCALNET.$hostip":debpkgs/
+	rsync -avh --delete ~/debpkgs/  "$LOCALNET.$host_ip":debpkgs/
 	transfer_status "$?"
 
 	printf "\n%sSyncing ~/Work/dev/ ...%s\n" "$orange" "$normal"
-	rsync -avh --delete "$HOME"/Work/dev/ "$LOCALNET.$hostip":Work/dev/
+	rsync -avh --delete ~/Work/dev/ "$LOCALNET.$host_ip":Work/dev/
 	transfer_status "$?"
 
-	return 0
+	return "$?"
 }
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="3.8.26303"
+	local -r version="3.9.26333"
 	local -i exit_code=0
 	local -r local_host="${HOSTNAME:-$(hostname)}"
 	local opt OPTARG OPTIND
 	local -i noOpt="1"
 	local -r optstr=":ghlm"
-	valid_host "$local_host" || { printf "%s Invalid host: %s\n" "$RED_ERROR" "$local_host" >&2; help "$E_INVALID_ARG"; }
+	valid_host "$local_host" || {
+		printf "%s Invalid host: %s\n" "$RED_ERROR" "$local_host" >&2
+		help "$E_INVALID_ARG"
+	}
 	check_package rsync
 	while getopts "$optstr" opt; do
 		case "$opt" in
 			g ) transfer "16" "hp-8300-usdt" ;;
-			h ) help "$script" "$version" 0 ;;
+			h ) help ;;
 			l ) transfer "22" "hp-850-g3" ;;
 			m ) transfer "10" "hp-800g2-sff" ;;
 			? ) printf "%s Invalid option -%s\n" "$RED_ERROR" "$OPTARG" >&2
-				help "$script" "$version" "$E_INVALID_ARG"
+				help "$E_INVALID_ARG"
 		esac
 		exit_code="$?"
 		noOpt=0
 	done
 	if (( noOpt == 1 )); then
 		printf "%s No argument passed.\n" "$RED_ERROR" >&2
-		help "$script" "$version" "$E_MISSING_ARG"
+		help "$E_MISSING_ARG"
 	fi
 	shift "$(( OPTIND - 1 ))"
 	over_line "$script $version"
