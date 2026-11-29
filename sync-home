@@ -7,8 +7,8 @@
 # Author       : Copyright © 2019 Richard B. Romig, LudditeGeek@Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 24 Sep 2019
-# Updated      : 25 Oct 2026
-# Version      : 8.1.26298
+# Updated      : 29 Nov 2026
+# Version      : 8.2.26333
 # Comments     : Creates a compressed tar archive of the folder's contents.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -26,13 +26,15 @@
 ###############################################################################
 
 # shellcheck source=/home/rick/bin/files/functionlib.bash
-source ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
+source ~/bin/files/functionlib.bash || {
+	printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"
+	exit 1
+}
 
 remove_backup_files() {
-	local -r homepage_d="$1"
 	printf "%sRemoving backup files...%s\n" "$lightyellow" "$normal"
-	if [[ $(wc -l < <(find "$homepage_d" \( -name "*.bak" -o -regex '\./.*~$' \) -type f -print)) -gt 0 ]]; then
-		find "$homepage_d" \( -name "*.bak" -o -regex '\./.*~$' \) -type f -delete
+	if [[ $(wc -l < <(find "$homepage_dir" \( -name "*.bak" -o -regex '\./.*~$' \) -type f -print)) -gt 0 ]]; then
+		find "$homepage_dir" \( -name "*.bak" -o -regex '\./.*~$' \) -type f -delete
 	else
 		printf "No backup files found.\n"
 	fi
@@ -40,10 +42,9 @@ remove_backup_files() {
 }
 
 remove_old_archives() {
-	local -r archive_d="$1"
 	printf "%sRemoving old archives...%s\n" "$lightyellow" "$normal"
-	if [[ $(wc -l < <(find "$archive_d" -type f -mtime +90 -print)) -gt 0 ]]; then
-		find "$archive_d" -mtime +90 -print -delete
+	if [[ $(wc -l < <(find "$archive_dir" -type f -mtime +90 -print)) -gt 0 ]]; then
+		find "$archive_dir" -mtime +90 -print -delete
 	else
 		printf "No old archives found.\n"
 	fi
@@ -51,54 +52,54 @@ remove_old_archives() {
 }
 
 archive_homepage_repo() {
-	local -r archive_d="$1"
 	local archive
 	archive="homepage-$(date +%y%m%d).tar.gz"
-	[[ -d "$archive_d" ]] || mkdir -p "$archive_d"
+	[[ -d "$archive_dir" ]] || mkdir -p "$archive_dir"
 	printf "%sArchiving homepage repository...%s\n" "$lightyellow" "$normal"
-	tar -czvf "$archive_d/$archive" --exclude=".git" --exclude=".gitignore" -C "$HOME/gitea" homepage
+	tar -czvf "$archive_dir/$archive" --exclude=".git" --exclude=".gitignore" -C "$HOME/gitea" homepage
 	# printf "Homepage repository archived.\n"
 	return "$?"
 }
 
 sync_dropbox() {
-	local -r archive_d="$1"
-	local -r homepage_d="$2"
-	local -r dropbox_d=~/Dropbox/homepage
-	if [[ ! -d "$dropbox_d" ]]; then
+	local -r dropbox_dir=~/Dropbox/homepage
+	if [[ ! -d "$dropbox_dir" ]]; then
 		printf "Dropbox directory not found.\n"
 		return "$E_FILENOTFOUND"
 	fi
 	printf "%sSynchronizing with Dropbox...%s\n" "$lightyellow" "$normal"
-	sed '/^sending/d' < <(rsync -av --delete --exclude='.git' --exclude='.gitignore' "$homepage_d"/ "$archive_d"/ "$dropbox_d") | head -n -3
+	sed '/^sending/d' < <(rsync -av --delete --exclude='.git' --exclude='.gitignore' "$homepage_dir"/ "$archive_dir"/ "$dropbox_dir") | head -n -3
 	return "$?"
 }
 
-process_homepage() {
-	local -r main_host="hp-800g2-sff"
-	local -r local_host="${HOSTNAME:-$(hostname)}"
-	if [[ "$local_host" != "$main_host" ]]; then
-		printf "%sScript must be run from %s.\n" "$RED_WARNING" "$main_host" >&2
-		return "$E_INVALID_HOST"
-	fi
+process_repo() {
+	# returns last non-zero status code
 	local -r homepage_dir=~/gitea/homepage
 	local -r archive_dir=~/Downloads/archives/homepage
 	[[ -d "$homepage_dir" ]] || mkdir "$homepage_dir"
 	[[ -d "$archive_dir" ]] || mkdir "$archive_dir"
-	check_package rsync
-	remove_backup_files "$homepage_dir"
-	archive_homepage_repo "$archive_dir" || return "$?"
-	remove_old_archives "$archive_dir" || return "$?"
-	sync_dropbox "$homepage_dir" "$archive_dir"
-	return "$?"
+	local -i code=0
+	remove_backup_files || code="?"
+	archive_homepage_repo || code="?"
+	remove_old_archives || code="?"
+	sync_dropbox || code="?"
+	return "$code"
 }
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="8.0.26298"
+	local -r version="8.2.26333"
 	local -i exit_code=0
-	process_homepage
-	exit_code="$?"
+	local -r main_host="hp-800g2-sff"
+	local -r local_host="${HOSTNAME:-$(hostname)}"
+	if [[ "$local_host" != "$main_host" ]]; then
+		printf "%sScript must be run from %s.\n" "$RED_WARNING" "$main_host" >&2
+		exit_code="$E_INVALID_HOST"
+	else
+		check_package rsync
+		process_repo
+		exit_code="$?"
+	fi
 	over_line "$script $version" "-"
 	exit "$exit_code"
 }
