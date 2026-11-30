@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 ###############################################################################
-# Script Name  : verify-iso-checsum
-# Description  : Verifies SHA1, SHA256, SHA512, and MD5 checksums of ISO files
+# Script Name  : verify-iso-checksum
+# Description  : Verifies SHA1, SHA256, SHA512, and MD5 checksums of ISO images
 # Dependencies : fzf
 # Arguments    : none (-h or --help for usage and requirements)
 # Author       : Copyright (C) 2022, Richard B. Romig, LudditeGeek@Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Crated       : 09 Apr 2022
-# Updated      : 08 Nov 2026
-# Version      : 14.0.26312
+# Updated      : 30 Nov 2026
+# Version      : 14.1.26334
 # Comments     : Each ISO image must have its own checksum file.
 #              : Checksum file must be one line only for the ISO image being checked.
 #              : Checksum files must have one of the following extensions:
 #              : .md5, sha1, .sha256, or .sha512
-# TODO (Rick)  :
+# TODO (Rick)  : dynamic variable scope for remainder of script
 # License      : GNU General Public License, version 2.0
 # License URL  : https://github.com/RickRomig/scripts/blob/main/LICENSE
 ################################################################################
@@ -28,7 +28,10 @@
 ###############################################################################
 
 # shellcheck source=/home/rick/bin/files/functionlib.bash
-. ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
+. ~/bin/files/functionlib.bash || {
+	printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"
+	exit 1
+}
 
 readonly FMENU="fzf --header=Verifiy-ISO \
 	--layout=reverse \
@@ -45,10 +48,8 @@ readonly FMENU="fzf --header=Verifiy-ISO \
 SPIN_PID=
 
 help() {
-	local -r script="$1"
-	local -r version="$2"
-	local -ri errcode="${3:-1}"
-	local -r updated="08 Nov 2026"
+	local -ri errcode="${1:-1}"
+	local -r updated="30 Nov 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Updated: $updated
 	Verifies SHA1/SHA256/SHA512/MD5 checksums for ISO files.
@@ -210,9 +211,9 @@ verify_iso_checksum() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="14.0.26312"
+	local -r version="14.1.26334"
 	local -i exit_code=0
-	[[ "$1" == "-h" || "$1" == "--help" ]] && help "$script" "$version" 0;
+	[[ "$1" == "-h" || "$1" == "--help" ]] && help 0
 	check_package fzf
 	verify_iso_checksum
 	exit_code="$?"
