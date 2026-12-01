@@ -7,8 +7,8 @@
 # Author       : Copyright © 2022, Richard B. Romig, LudditeGeek@Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 21 Jan 2022
-# Updated      : 30 Oct 2026
-# Version      : 3.5.2603
+# Updated      : 01 Dec 2026
+# Version      : 3.6.26335
 # Comments     :
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -44,7 +44,6 @@ get_ip_address() {
 }
 
 wifi_down() {
-	local -r wifi_int="$1"
 	local wifi_ip
 	printf "No wireless IP address found. Is %s up?\n" "$wifi_int"
 	printf "Checking if interface is down and trying to bring it up if not.\n"
@@ -71,14 +70,14 @@ show_wifi_ip() {
 	if [[ "$wifi_ip" ]]; then
 		printf "Wireless IP - %s\n" "$wifi_ip"
 	else
-		wifi_down "$wifi_int"
+		wifi_down
 	fi
 	return "$?"
 }
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="3.5.26303"
+	local -r version="3.6.26335"
 	local -i exit_code=0
 	show_wifi_ip
 	exit_code="$?"
