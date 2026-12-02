@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2023, Richard B. Romig, LudditeGeek@Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 18 Feb 2023
-# Updated      : 09 Nov 2026
-# Version      : 15.0.26312
+# Updated      : 01 Dec 2026
+# Version      : 15.1.26335
 # Comments     : Testing indicates USB drive needs to be mounted.
 #              : To test without writing to USB drive, enter -d or --dryrun option to enable a dry run.
 #              : After a dryrun, USB drive will remain mounted.
@@ -44,9 +44,7 @@ readonly FMENU="fzf --header=Write-ISO \
 DRYRUN="$FALSE"
 
 help() {
-	local -r script="$1"
-	local -r version="$2"
-	local -ri errcode="${3:-1}"
+	local -ri errcode="${1:-1}"
 	local -r updated="09 Nov 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
@@ -232,7 +230,7 @@ write_iso() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="15.0.26312"
+	local -r version="15.1.26335"
 	local -i exit_code=0
 	local -r isoDir=~/Downloads/ISO
 	box "$script $version" "-"
@@ -241,7 +239,7 @@ main() {
 	[[ $(grep 'usb' < <(lsblk -S -o TRAN)) = *usb* ]] || die "No USB drive connected." "$E_NOT_DETECTED"
 	[[ -d "$isoDir" ]] || die "Main ISO directory not found." "$E_FILENOTFOUND"
 	case "$1" in
-		-h | --help ) help "$script" "$version" 0 ;;
+		-h | --help ) help 0 ;;
 		-d | --dryrun ) DRYRUN="$TRUE"; printf "SIMULATED WRITE OF ISO TO USB DRIVE\n"  ;;
 		* ) printf "Invalid option (ignored)\n" >&2
 	esac
