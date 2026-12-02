@@ -7,8 +7,8 @@
 # Author       : Copyright © 2019, Richard B. Romig, MosfaNet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 05 Apr 2019
-# Updated      : 11 Nov 2026
-# Version      : 8.2.26315
+# Updated      : 01 Dec 2026
+# Version      : 8.3.26335
 # Comments     : Accepts both full URLs and video id's such as AQcQgfvfF1M
 #              : Downloads to selected directory under ~/Videos/ (follows symlinks)
 # TODO (Rick)  :
@@ -29,10 +29,7 @@
 . ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
 
 help() {
-	local -r script="$1"
-	local -r version="$2"
-	local -r updated="$3"
-	local -ri errcode="${4:-1}"
+	local -ri errcode="${1:-1}"
 	cat <<- _HELP_
 	${orange}$script${normal} $version ($updated)
 	Downloads YouTube videos.
@@ -51,20 +48,16 @@ help() {
 check_arguments() {
 	if [[  $# -eq 0 ]]; then
 		printf "%s No argument passed.\n" "$RED_ERROR" >&2
-		help "$script" "$version" "$updated" "$E_MISSING_ARG"
+		help "$E_MISSING_ARG"
 	elif [[ "$1" == "--info" || "$1" == "-i" ]]; then
-		script_info "$script" "$version" "$updated"
+		script_info
 		exit 0
 	elif [[ "$1" == "--help" || "$1" == "-h" ]]; then
-		help "$script" "$version" "$updated" 0
+		help 0
 	fi
-	return 0
 }
 
 script_info() {
-	local -r script="$1"
-	local -r version="$2"
-	local -r updated="$3"
 	cat <<- _INFO_
 	$script uses yt-dlp to download videos from YouTube and similar sites.
 	The video URL or ID is passed to the script on the command line. The default
@@ -97,7 +90,6 @@ check_dependencies() {
 
 extract_domain() {
 	# Extract domain from url without www and .com
-	local -r full_url="$1"
 	local domain
 	domain=$(sed 's|^[^/]*//||;s|^www\.||;s|/.*$||;s|\..*$||' <<< "$full_url")
 	[[ "$domain" == "youtu" ]] && domain="youtube"  # if using abbreviated YouTube URL
@@ -134,19 +126,18 @@ select_directory() {
 }
 
 download_video() {
-	local -r url="$1"
 	local -i code
-	local site destination
-	site=$(extract_domain "$url")
+	local destination site
 	destination=$(select_directory)
+	site=$(extract_domain)
 	clear
 	color_header "${site^} Download" "BLUE"
 	printf "\n%s%sDownloading video from %s to " "$bold" "$blue" "${site^}"
 	printf "%s...%s\n" "$destination" "$normal"
 	/usr/local/bin/yt-dlp -f "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best" --add-metadata \
-	-ic --restrict-filename -o "$destination/%(title)s.%(ext)s" "$url"
+	-ic --restrict-filename -o "$destination/%(title)s.%(ext)s" "$full_url"
 	code="$?"
-	if [[ $code -eq 0 ]]; then
+	if (( code == 0 )); then
 		printf "Download successful.\n"
 		return "$code"
 	else
@@ -157,20 +148,20 @@ download_video() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="8.2.26315"
-	local -r updated="11 Nov 2026"
+	local -r version="8.3.26335"
+	local -r updated="01 Dec 2026"
 	local -i exit_code=0
 	local -r re="^https?:\/\/.*"
 	check_arguments "$@"
 	check_dependencies
 	if [[ $1 =~ $re ]]; then
 		# match by regex, starts with http:// or https://
-		local -r url=$*
+		local -r full_url=$*
 	else
 		# match by YouTube video ID
-		local -r url="https://www.youtube.com/watch?v=$*"
+		local -r full_url="https://www.youtube.com/watch?v=$*"
 	fi
-	download_video "$url"
+	download_video
 	exit_code="$?"
 	over_line "$script $version"
 	exit "$exit_code"
