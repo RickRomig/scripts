@@ -8,7 +8,7 @@
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 28 May 2020
 # Updated      : 10 Nov 2026
-# Version      : 3.7.26314
+# Version      : 3.8.26336
 # Comments     : Accepts only full URL
 #              : Downloads to current working directory
 #              : Video Playlist
@@ -34,7 +34,7 @@ help() {
 	local -r script="$1"
 	local -r version="$2"
 	local -ri errcode="${3:-1}"
-	local -r updated="10 Nov 2026"
+	local -r updated="02 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Updated: $updated
 	Downloads mp3 audio from a playlist of YouTube videos to current working directory.
@@ -49,14 +49,15 @@ help() {
 check_arguments() {
 	if [[  $# -eq 0 ]]; then
 		printf "%s No argument passed.\n" "$RED_ERROR" >&2
-		help "$script" "$version" "$updated" "$E_MISSING_ARG"
-	elif [[ "$1" == "--info" || "$1" == "-i" ]]; then
-		script_info "$script" "$version" "$updated"
-		exit 0
+		help "$E_MISSING_ARG"
 	elif [[ "$1" == "--help" || "$1" == "-h" ]]; then
-		help "$script" "$version" "$updated" 0
+		help 0
+	else
+		printf "[OK]\n"
+		sleep 1
+		printf '\e[A\e[K'
+		return 0
 	fi
-	return 0
 }
 
 check_dependencies() {
@@ -69,7 +70,6 @@ check_dependencies() {
 }
 
 download_playlist() {
-	local -r playlist_url="$1"
 	local -i code=0
 	color_header "YouTube Audio Playlist Download" "GRAY"
 	printf "\nDownloading mp3 audio for %s\n" "$playlist_url"
@@ -87,19 +87,19 @@ download_playlist() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="3.7.26314"
+	local -r version="3.8.26336"
 	local -i exit_code=0
 	local -r re="^https?:\/\/.*"
 	check_arguments "$@"
 	if [[ $1 =~ $re ]]; then
 		# match by regex, starts with http:// or https://
-		local -r url=$*
+		local -r playlist_url=$*
 	else
 		# match by YouTube video ID
-		local -r url="https://www.youtube.com/watch?v=$*"
+		local -r playlist_url="https://www.youtube.com/watch?v=$*"
 	fi
 	check_dependencies
-	download_playlist "$url"
+	download_playlist
 	exit_code="$?"
 	over_line "$script $version" "-"
 	exit "$exit_code"
