@@ -7,8 +7,8 @@
 # Author       : Copyright © 2020, Richard B. Romig, LudditeGeek@Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.com
 # Crated       : 02 Jan 2020
-# Updated      : 17 Nov 2026
-# Version      : 9.0.26321
+# Updated      : 04 Dec 2026
+# Version      : 9.2.26338
 # Comments     : Checks to see if passed argument is a valid text or json file.
 #              : To show line numbers, use -n after the file name.
 #              : Invalid options after the file name are ignore and default to no line numbers.
@@ -34,7 +34,7 @@ source ~/bin/files/functionlib.bash || {
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="17 Nov 2026"
+	local -r updated="04 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version (updated $updated)
 	Displays a text file using either cat or less depending the number of lines in
@@ -69,6 +69,13 @@ check_file() {
 	fi
 }
 
+over_max() {
+	local -i catmax filelines
+	catmax=$(( $(tput lines)*87/100 ))
+	filelines=$(wc -l < "$filename")
+	(( filelines > catmax )) && return "$TRUE" || return "$FALSE"
+}
+
 set_flag() {
 	if [[ "${option:0:1}" == "-" ]]; then
 		# use 1st two characters of the string
@@ -77,16 +84,13 @@ set_flag() {
 		# use 1st character of the string
 		option="${option:0:1}"
 	fi
-	[[ "$option" == "-n" || "$option" == "n" ]] && flag=0 || flag=1
+	case "$option" in
+		-n|n ) flag=0 ;;
+		-b|b ) flag=1 ;;
+		* ) flag=2
+	esac
 	printf "%d" "$flag"
 	return 0
-}
-
-over_max() {
-	local -i catmax filelines
-	catmax=$(( $(tput lines)*87/100 ))
-	filelines=$(wc -l < "$filename")
-	(( filelines > catmax )) && return "$TRUE" || return "$FALSE"
 }
 
 view_file() {
@@ -99,6 +103,7 @@ view_file() {
 	else
 		case "$flag" in
 			0 ) cat -n "$filename" ;;
+			1 ) cat -b "$filename" ;;
 			* ) cat "$filename"
 		esac
 	fi
@@ -108,12 +113,14 @@ view_file() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="9.0.26321"
+	local -r version="9.2.26338"
 	local -i exit_code=0
 	local -i flag
-	[[ $1 == "-h" ]] && help 0
+	[[ $1 == "-h" || $1 == "--help" ]] && help 0
 	local -r filename="$1"
-	local -l option="${2:-z}"	# make argument lowercase
+	# make option argument lowercase
+	local -l option="${2:-z}"
+	# Set flag for line numbering
 	flag=$(set_flag)
 	check_file && view_file
 	exit_code="$?"
