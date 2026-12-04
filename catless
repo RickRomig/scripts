@@ -8,7 +8,7 @@
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.com
 # Crated       : 02 Jan 2020
 # Updated      : 04 Dec 2026
-# Version      : 9.2.26338
+# Version      : 9.3.26338
 # Comments     : Checks to see if passed argument is a valid text or json file.
 #              : To show line numbers, use -n after the file name.
 #              : Invalid options after the file name are ignore and default to no line numbers.
@@ -41,32 +41,36 @@ help() {
 	the file and the number of rows in the current terminal window. Less is used when
 	the number of lines is greater than the 87% of the rows, otherwise cat is used.
 
-	${green}Usage:${normal} $script [-h] [filename [-n|n]]
+	${green}Usage:${normal} $script [-h] [filename] [[-b|b]|[-n|n]]
 	${orange}Available options:${normal}
-	  -h	Show this help message and exit.
-	  -n	Display line numbers (follows filename and is case-insensitive).
-	  Default is no line numbers.
-	  Invalid options are ignored.
+	-h | --help	Show this help message and exit.
+	-b			Display line numbers for non-blank lines like cat -b
+	-n 			Display line numbers for all lines.
+	Default is no line numbers.
+	-b & -n must follow the filename (hyphen is optional).
+	Invalid options are ignored and default to no line numbers.
 	_HELP_
 	exit "$errcode"
 }
 
 check_file() {
+	local -i ret_code=0
 	if [[ -z "$filename" ]]; then
 		printf "%s No argument passed.\n" "$RED_ERROR" >&2
-		help "$script" "$version" "$E_MISSING_ARG"
+		help "$E_MISSING_ARG"
 	elif [[ ! -f "$filename" ]]; then
 		printf "%s %s not found.\n" "$RED_ERROR" "$filename" >&2
-		return "$E_FILENOTFOUND"
+		ret_code="$E_FILENOTFOUND"
 	elif [[ ! -s "$filename" ]]; then
 		printf "%s %s is an empty file.\n" "$RED_ERROR" "$filename" >&2
-		return "$E_UNSUPPORTED"
+		ret_code="$E_UNSUPPORTED"
 	elif grep -qEi "text|json" < <(file -bL "$filename"); then
-		return 0
+		ret_code=0
 	else
 		printf "%s %s is not a valid text file.\n" "$RED_ERROR" "$filename" >&2
-		return "$E_UNSUPPORTED"
+		ret_code="$E_UNSUPPORTED"
 	fi
+	return "$ret_code"
 }
 
 over_max() {
@@ -113,7 +117,7 @@ view_file() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="9.2.26338"
+	local -r version="9.3.26338"
 	local -i exit_code=0
 	local -i flag
 	[[ $1 == "-h" || $1 == "--help" ]] && help 0
