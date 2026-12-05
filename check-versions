@@ -8,8 +8,8 @@
 # Author       : Copyright (C) 2021, Richard B. Romig
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 24 Aug 2021
-# Updated      : 04 Dec 2026
-# Version      : 23.1.26338
+# Updated      : 05 Dec 2026
+# Version      : 23.2.26339
 # Comments     :
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -55,13 +55,13 @@ show_versions() {
 	local -r packages=("$@")
 	for package in "${packages[@]}"; do
 		if exists "$package"; then
-			printf "%s%-18s%s" "${darkgray}" "${package^}" "${gray}"
+			printf "%s%-18s%s" "$darkgray" "${package^}" "$gray"
 			[[ "$package" == "batcat" ]] && package="bat"
 			[[ "$package" == "google-chrome" ]] && package+="-stable"
 			printf "%s\n" "$(installed_version)"
 		fi
 	done
-	printf "%s\n" "$normal"
+	printf "%s" "$normal"
 	return 0
 }
 
@@ -112,38 +112,21 @@ github_packages() {
 		cur_ver=$(installed_version)
 		release_path=$(get_release_path)
 		new_ver=$(get_new_version)
-		printf "%s%-18s" "${darkgray}" "${package^}"
+		printf "%s%-18s" "$darkgray" "${package^}"
 		if [[ "$new_ver" ]]; then
-			printf "%s%-18s" "${gray}" "$new_ver"
+			printf "%s%-18s" "$gray" "$new_ver"
 		else
-			printf "%s%-18s" "${red}" "No release"
+			printf "%s%-18s" "$red" "No release"
 		fi
 		if [[ -z "$cur_ver" ]]; then
-			printf "%s%s\n" "${gray}" "not installed"
+			printf "%s%s\n" "$gray" "not installed"
 		elif newer_version "$new_ver" "$cur_ver"; then
-			printf "%s%-18s%sUpdate available\n" "${gray}" "$cur_ver" "${orange}"
+			printf "%s%-18s%sUpdate available\n" "$gray" "$cur_ver" "$orange"
 		else
-			printf "%s%s\n" "${gray}" "$cur_ver"
+			printf "%s%s\n" "$gray" "$cur_ver"
 		fi
 	done
-	printf "%s\n" "${normal}"
-	return 0
-}
-
-utility_packages() {
-	local -r packages=(
-		bash
-		dsh
-		flatpak
-		fzf
-		gitea
-		keepassxc
-		nala
-		picom
-		zoom
-	)
-	printf "%-18s%s\n" "Other Packages" "Version"
-	show_versions "${packages[@]}"
+	printf "%s\n" "$normal"
 	return 0
 }
 
@@ -167,6 +150,19 @@ dev_packages() {
 	return 0
 }
 
+browser_packages() {
+	local -r packages=(
+		brave-browser
+		chromium
+		firefox
+		google-chrome
+		librewolf
+	)
+	printf "\n%-18s%s\n" "Browser" "Version"
+	show_versions "${packages[@]}"
+	return 0
+}
+
 terminal_packages() {
 	local -r packages=(
 		gnome-terminal
@@ -176,26 +172,30 @@ terminal_packages() {
 		xfce4-terminal
 		xterm
 	)
-	printf "%-18s%s\n" "Terminal" "Version"
+	printf "\n%-18s%s\n" "Terminal" "Version"
 	show_versions "${packages[@]}"
 	return 0
 }
 
-browser_packages() {
+utility_packages() {
 	local -r packages=(
-		brave-browser
-		chromium
-		firefox
-		google-chrome
-		librewolf
+		bash
+		dsh
+		flatpak
+		fzf
+		gitea
+		keepassxc
+		nala
+		picom
+		zoom
 	)
-	printf "%-18s%s\n" "Browser" "Version"
+	printf "\n%-18s%s\n" "Other Packages" "Version"
 	show_versions "${packages[@]}"
 	return 0
 }
 
 flatpak_packages() {
-	installed flatpak|| return 0
+	installed flatpak || return 0
 	local -r packages=(
 		HandBrake
 		HomeBank
@@ -204,20 +204,21 @@ flatpak_packages() {
 	)
 	local package version fp_pkg
 	(( $(wc -l < <(flatpak list)) == 0 )) && return 0
-	printf "%-18s%s\n" "Flatpak" "Version"
+	printf "\n%-18s%s\n" "Flatpak" "Version"
 	for package in "${packages[@]}"; do
 		if grep -iq "$package" < <(flatpak list); then
 			fp_pkg=$(grep -i "$package" < <(flatpak list) | cut -f1)
 			version=$(grep -i "$package" < <(flatpak list) | cut -f3)
-			printf "%s%-18s%s%s\n" "${darkgray}" "${fp_pkg^}" "${gray}" "$version"
+			printf "%s%-18s%s%s\n" "$darkgray" "${fp_pkg^}" "$gray" "$version"
 		fi
 	done
+	printf "%s" "$normal"
 	return 0
 }
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="23.1.26338"
+	local -r version="23.2.26339"
 	create_tmp "file"
 	check_package curl
 	clearscreen
