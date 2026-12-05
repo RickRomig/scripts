@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2023, Richard B. Romig
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 20 Jun 2023
-# Updated      : 19 Sep 2026
-# Version      : 2.10.26262
+# Updated      : 05 Dec 2026
+# Version      : 2.11.26339
 # Comments     : anacron job: Copy to /etc/cron.weekly as root (or sudo) user
 #              : cron job: Copy to /usr/local/bin or /opt/bin as root (or sudo) user
 # License      : GNU General Public License, version 2.0
@@ -25,7 +25,6 @@
 ###############################################################################
 
 declare -i REBOOT_FLAG=1
-
 
 # shellcheck disable=SC2001
 # See if you can use ${variable//search/replace} instead.
@@ -84,7 +83,7 @@ get_updates() {
 		printf "\nPackages are up to date.\n"
 		return 0
 	fi
-	printf "\n*** Installing updates ***\n"
+	printf "\n\e[32mInstalling updates\e[0m\n"
 	DEBIAN_FRONTEND=noninteractive /usr/bin/apt-get dist-upgrade -yy
 	return "$?"
 }
@@ -102,14 +101,14 @@ autoremove_packages() {
 
 system_reboot() {
 	[[ -f /var/run/reboot-required.pkgs ]] && cat /var/run/reboot-required.pkgs
-	printf "\n*** REBOOT REQUIRED ***\n"
+	printf "\n\e[33mREBOOT REQUIRED\e[0m\n"
 	REBOOT_FLAG=0
 	return 0
 }
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="2.10.26262"
+	local -r version="2.11.26339"
 	local -r lhost="${HOSTNAME:-$(hostname)}"
 	local -r log_file=/var/log/update.log
 	local -r sed_file=/usr/share/misc/update-cleanup.sed
@@ -117,16 +116,16 @@ main() {
 		printf "%s weekly update\n" "$lhost"
 		printf "Date: %(%a %F %R)T\n"
 		check_disk_space
-		printf "\n*** Checking for updates ***\n"
+		printf "\n\e[32mChecking for updates\e[0m\n"
 		get_updates
-		printf "\n*** Cleaning APT cache ***\n"
+		printf "\n\e[32mCleaning APT cache\e[0m\n"
 		/usr/bin/apt-get autoclean
-		printf "\n*** Removing orphaned packages ***\n"
+		printf "\n\e[32mRemoving orphaned packages ***\n"
 		autoremove_packages
-		printf "\n*** Flatpak updates ***\n"
+		printf "\n\e[32mFlatpak updates\e[0m\n"
 		check_flatpaks
 		check_disk_space
-		[[ -f /var/run/reboot-required || -f /run/reboot-required ]]  && system_reboot
+		[[ -f /var/run/reboot-required || -f /run/reboot-required ]] && system_reboot
 		over_line "$script $version"
 	} > "$log_file" 2>&1
 	sed -i -f "$sed_file" "$log_file"
