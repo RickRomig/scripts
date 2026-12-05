@@ -8,7 +8,7 @@
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 26 Oct 2023
 # Updated      : 05 Dec 2026
-# Version      : 2.6.26339
+# Version      : 2.7.26339
 # Comments     : Run as a local daily cron job on the main system & gitea server.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -31,7 +31,7 @@ monday_actions() {
 
 incremental_backup() {
 	local -r arc_dir=~/Downloads/archives/gitea-repo
-	local -r snar="git-repos.snar"
+	local -r snar=git-repos.snar
 	local archive day
 	archive="git-repos.$(date +'%y%m%d-%u').tar.gz"
 	day=$(date +%a)
