@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2018, Richard Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Crated       : 08 Dec 2018
-# Updated      : 17 Nov 2026
-# Version      : 12.6.26321
+# Updated      : 05 Dec 2026
+# Version      : 12.7.26339
 # Comments     : For Debian/Ubuntu-based Linux distributions
 #              : apt-get is better suited than apt for use in scripts.
 #              : Lists available updates. Updates can be deferred.
@@ -263,7 +263,7 @@ other_checks() {
 main() {
 	SECONDS=0
 	local -r script="${0##*/}"
-	local -r version="12.6.26321"
+	local -r version="12.7.26339"
 	local -i exit_code=0
 	local -i noOpt=1
 	local -r optstr=":ahn"
@@ -271,12 +271,12 @@ main() {
 	while getopts "$optstr" opt; do
 		case "$opt" in
 			a ) create_tmp "file"
-				show_header "$script" "$version"
+				show_header
 				check_disk_space
 				apt_update
 				other_checks ;;
 			h ) help 0 ;;
-			n ) show_header "$script" "$version"
+			n ) show_header
 				check_disk_space
 				if installed nala; then
 					nala_update
@@ -294,7 +294,7 @@ main() {
 	done
 	if (( noOpt == 1 )); then
 		printf "%s No argument passed.\n" "$RED_ERROR" >&2
-		help "$script" "$version" "$E_MISSING_ARG"
+		help "$E_MISSING_ARG"
 	fi
 	over_line "$script $version"
 	[[ -f /var/run/reboot-required || -f /run/reboot-required ]] && system_reboot
