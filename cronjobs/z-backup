@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-#####################################################################
+###############################################################################
 # Script Name  : z-backup
 # Description  : local backup of /etc, /home, and /data/installations
 #              : to a designated folder on a second internal drive.
@@ -8,40 +8,36 @@
 # Author       : Copyright (C) 2020, Richard Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 07 Jun 2020
-# Updated      : 18 Nov 2026
-# Version      : 3.2.26322
+# Updated      : 05 Dec 2026
+# Version      : 3.3.26339
 # Comment      : Automatically limits log size to 30 entries.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
 # License URL  : https://github.com/RickRomig/scripts/blob/main/LICENSE
-#####################################################################
-# This program is free software; you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2 of the License, or
-# (at your option) any later version.
+###############################################################################
+# This program is free software; you can redistribute it and/or modify it under
+# the terms of the GNU General Public License as published by# the Free Software
+# Foundation; either version 2 of the License, or (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU General Public License for more details.
-#####################################################################
+# This program is distributed in the hope that it will be useful, but WITHOUT
+# ANY  WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+###############################################################################
 
 trim_log() {
-	# local -r log_dir="$1"
-	# local -r log_file="$2"
 	local -i log_len
 	log_len=$(wc -l < "$log_dir/$log_file")
-	while [[ "$log_len" -gt 30 ]]; do
+	while (( log_len > 39 )); do
 		sed -i '1d' "$log_dir/$log_file"
 		(( log_len-- ))
 	done
 }
 
 local_backup() {
-	local -r log_dir="/var/log"
-	local -r log_file="backup.log"
-	local -r backup_dir="/data/backup"
-	local -r error_log="/error.log"
+	local -r log_dir=/var/log
+	local -r log_file=backup.log
+	local -r backup_dir=/data/backup
+	local -r error_log=/error.log
 
 	[[ -d "$backup_dir" ]] || mkdir -p "$backup_dir"
 	[[ -d "$log_dir" ]] || mkdir -p "$log_dir"
@@ -49,10 +45,17 @@ local_backup() {
 
 	# Create an array of excluded files and directories
 	local item
-	local -r excluded=('timeshift' 'lost+found' 'backup/' '.cache/' '.local/share/Trash/')
+	local -r excluded=(
+		'timeshift'
+		'lost+found'
+		'backup/'
+		'.cache/'
+		'.local/share/Trash/'
+	)
 	local exclude_opts=()
-	for item in "${excluded[@]}"; do exclude_opts+=( --exclude="$item" ); done
-
+	for item in "${excluded[@]}"; do
+		exclude_opts+=( --exclude="$item" )
+	done
 	{
 		printf "%(%a|%F|%R)T|"
 		if rsync -aH --delete "${exclude_opts[@]}" /etc /home /data "$backup_dir/" 2>> "$backup_dir/$error_log"; then
@@ -64,7 +67,7 @@ local_backup() {
 		fi
 		sync
 	} >> "$log_dir/$log_file"
-	trim_log #"$log_dir" "$log_file"
+	trim_log
 }
 
 main() {
