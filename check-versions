@@ -8,8 +8,8 @@
 # Author       : Copyright (C) 2021, Richard B. Romig
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 24 Aug 2021
-# Updated      : 17 Nov 2026
-# Version      : 23.0.26321
+# Updated      : 04 Dec 2026
+# Version      : 23.1.26338
 # Comments     :
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -32,6 +32,7 @@
 }
 
 installed_version() {
+	# Removes prefixes and suffixes to version numbers if present
 	local cur_ver
 	case "$package" in
 		bat|fastfetch )
@@ -42,7 +43,8 @@ installed_version() {
 		firefox|gitea )
 			cur_ver=$(cut -d' ' -f3 < <("$package" --version 2>/dev/null)) ;;
 		* )
-			cur_ver=$(awk '/^ii/ {print $3}' < <(dpkg -l "$package" 2>/dev/null) | sed 's/[~+ud].*//')
+			cur_ver=$(awk '/^ii/ {print $3}' < <(dpkg -l "$package" 2>/dev/null)\
+			| sed 's/^.://;s/[-~+ud].*//')
 	esac
 	printf "%s" "$cur_ver"
 	return 0
@@ -64,14 +66,14 @@ show_versions() {
 }
 
 get_release_path() {
-	declare -rA releases_path=(
+	declare -rA rel_path=(
 		[bat]="sharkdp/bat/releases"
 		[codium]="VSCodium/vscodium/releases"
 		[fastfetch]="fastfetch-cli/fastfetch/releases"
 		[fresh-editor]="sinelaw/fresh/releases"
 		[micro]="micro-editor/micro/releases"
 	)
-	printf "%s" "${releases_path[$package]}"
+	printf "%s" "${rel_path[$package]}"
 	return 0
 }
 
@@ -98,7 +100,13 @@ get_new_version() {
 
 github_packages() {
 	local cur_ver new_ver package release_path
-	local -r packages=(bat codium fastfetch fresh-editor micro)
+	local -r packages=(
+		bat
+		codium
+		fastfetch
+		fresh-editor
+		micro
+	)
 	printf "%-18s%-18s%s\n" "GitHub Package" "Latest version" "Installed version"
 	for package in "${packages[@]}"; do
 		cur_ver=$(installed_version)
@@ -123,53 +131,93 @@ github_packages() {
 }
 
 utility_packages() {
-	local -r packages=(bash dsh flatpak fzf gitea keepassxc nala picom zoom)
+	local -r packages=(
+		bash
+		dsh
+		flatpak
+		fzf
+		gitea
+		keepassxc
+		nala
+		picom
+		zoom
+	)
 	printf "%-18s%s\n" "Other Packages" "Version"
 	show_versions "${packages[@]}"
 	return 0
 }
 
 dev_packages() {
-	local -r packages=(batcat bluefish featherpad geany gedit git glow gnome-text-editor mousepad nano shellcheck xed)
+	local -r packages=(
+		batcat
+		bluefish
+		featherpad
+		geany
+		gedit
+		git
+		glow
+		gnome-text-editor
+		mousepad
+		nano
+		shellcheck
+		xed
+	)
 	printf "%-18s%s\n" "Development" "Version"
 	show_versions "${packages[@]}"
 	return 0
 }
 
 terminal_packages() {
-	local -r packages=(gnome-terminal kitty lxterminal terminator xfce4-terminal xterm)
+	local -r packages=(
+		gnome-terminal
+		kitty
+		lxterminal
+		terminator
+		xfce4-terminal
+		xterm
+	)
 	printf "%-18s%s\n" "Terminal" "Version"
 	show_versions "${packages[@]}"
 	return 0
 }
 
 browser_packages() {
-	local -r packages=(brave-browser chromium firefox google-chrome librewolf)
+	local -r packages=(
+		brave-browser
+		chromium
+		firefox
+		google-chrome
+		librewolf
+	)
 	printf "%-18s%s\n" "Browser" "Version"
 	show_versions "${packages[@]}"
 	return 0
 }
 
 flatpak_packages() {
-	if installed flatpak; then
-		local -r packages=(HandBrake HomeBank LibreOffice KeePassXC)
-		local package version fp_pkg
-		[[ $(wc -l < <(flatpak list)) -eq 0 ]] && return 0
-		printf "%-18s%s\n" "Flatpak" "Version"
-		for package in "${packages[@]}"; do
-			if grep -iq "$package" < <(flatpak list); then
-				fp_pkg=$(grep -i "$package" < <(flatpak list) | cut -f1)
-				version=$(grep -i "$package" < <(flatpak list) | cut -f3)
-				printf "%s%-18s%s%s\n" "${darkgray}" "${fp_pkg^}" "${gray}" "$version"
-			fi
-		done
-	fi
+	installed flatpak|| return 0
+	local -r packages=(
+		HandBrake
+		HomeBank
+		LibreOffice
+		KeePassXC
+	)
+	local package version fp_pkg
+	(( $(wc -l < <(flatpak list)) == 0 )) && return 0
+	printf "%-18s%s\n" "Flatpak" "Version"
+	for package in "${packages[@]}"; do
+		if grep -iq "$package" < <(flatpak list); then
+			fp_pkg=$(grep -i "$package" < <(flatpak list) | cut -f1)
+			version=$(grep -i "$package" < <(flatpak list) | cut -f3)
+			printf "%s%-18s%s%s\n" "${darkgray}" "${fp_pkg^}" "${gray}" "$version"
+		fi
+	done
 	return 0
 }
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="23.0.26321"
+	local -r version="23.1.26338"
 	create_tmp "file"
 	check_package curl
 	clearscreen
