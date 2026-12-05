@@ -7,8 +7,8 @@
 # Author       : Copyright © 2024 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 11 Mar 2024
-# Updated      : 18 Nov 2026
-# Version      : 2.6.26322
+# Updated      : 05 Dec 2026
+# Version      : 2.6.26339
 # Comments     : Run as a local cron job.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -25,8 +25,6 @@
 ###############################################################################
 
 monday_actions() {
-	# local -r arc_dir="$1"
-	# local -r snar="$2"
 	[[ -e "$arc_dir/$snar" ]] && mv "$arc_dir/$snar" "$arc_dir/$snar.$(date --date '7 days ago' +%y%m%d)"
 	find "$arc_dir" -mtime +364 -delete  2> ~/.local/share/logs/journals-bu.log
 }
