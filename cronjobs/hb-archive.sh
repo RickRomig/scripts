@@ -6,8 +6,8 @@
 # Arguments    : none
 # Author       : Copyright (C) 2020, Richard B. Romig, 21 January 2020
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
-# Updated      : 18 Nov 2026
-# Version      : 5.4.26322
+# Updated      : 05 Dec 2026
+# Version      : 5.5.26339
 # Comments     : Run from user's crontab to run on the 1st of the month
 #              : to archive 2nd month previous. (1 May archives March files)
 # License      : GNU General Public License, version 2.0
@@ -25,17 +25,14 @@
 
 # If log files contains more than 12 entries, trim top entry.
 trim_log() {
-	# local -r log_dir="$1"
-	# local -r log_file="$2"
 	local log_len
 	log_len=$(wc -l < "$log_dir/$log_file")
-	[[ "$log_len" -gt 12 ]] && sed -i '1d' "$log_dir/$log_file"
+	(( log_len > 12 )) && sed -i '1d' "$log_dir/$log_file"
 }
 
 # Delete archive files older than 3 years.
 del_old_archives() {
-	# local -r arc_dir="$1"
-	find "$arc_dir" -daystart -mtime +1095 -delete 2> ~/.local/share/logs/hb-delete.log
+	find "$arc_dir" -daystart -mtime +1095 -delete 2> "$log_dir"/hb-delete.log
 }
 
 # Backup *.bak files from from 2 months previous.
@@ -55,8 +52,9 @@ archive_bak() {
 	[[ -d "$arc_dir" ]] || mkdir -p "$arc_dir"
 	{
 		printf "%(%a|%F|%R)T|%s|" -1 "$arc_date"
-		zip -qmtt "$ref_date" "$arc_dir/$archive" "$hb_dir"/*.bak 2> "$arc_dir/$err_log"; status="$?"
-		if [[ $status -eq 0 ]]; then
+		zip -qmtt "$ref_date" "$arc_dir/$archive" "$hb_dir"/*.bak 2> "$arc_dir/$err_log"
+		status="$?"
+		if (( status == 0 )); then
 			printf "successful\n"
 			printf "%(%F)T - HomeBank Archive successful.\n" > "$arc_dir/$err_log"
 		else
@@ -64,8 +62,8 @@ archive_bak() {
 			printf "%(%F)T - HomeBank Archive had errors. (%s)" -1 "$status" >> "$arc_dir/$err_log"
 		fi
 	} >> "$log_dir/$log_file"
-	trim_log #"$log_dir" "$log_file"
-	del_old_archives #"$arc_dir"
+	trim_log
+	del_old_archives
 }
 
 main() {
