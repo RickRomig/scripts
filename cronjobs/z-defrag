@@ -7,23 +7,21 @@
 # Author       : Copyright (C) 2021-2025, Richard B. Romig
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 01 Jan 2021
-# Updated      : 05 Sep 2026
-# Version      : 3.4.26248
+# Updated      : 05 Dec 2026
+# Version      : 3.5.26339
 # Comments     : Do not run e4defrag on SSD or NVME drives.
 #              : anacron job: Copy to /etc/cron.monthly as root (or sudo) user
 #              : cron job: Copy to /usr/local/bin or /opt/bin as root (or sudo) user
 # License      : GNU General Public License, version 2.0
 # License URL  : https://github.com/RickRomig/scripts/blob/main/LICENSE
 ###############################################################################
-# This program is free software; you can redistribute it and/or modify
-# it under the terms of the GNU General Public License as published by
-# the Free Software Foundation; either version 2 of the License, or
-# (at your option) any later version.
+# This program is free software; you can redistribute it and/or modify# it under
+# the terms of the GNU General Public License as published by the Free Software
+# Foundation; either version 2 of the License, or (at your option) any later version.
 #
-# This program is distributed in the hope that it will be useful,
-# but WITHOUT ANY WARRANTY; without even the implied warranty of
-# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
-# GNU General Public License for more details.
+# This program is distributed in the hope that it will be useful, but WITHOUT
+# ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
+# FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
 ###############################################################################
 
 # shellcheck disable=SC2001
@@ -35,20 +33,20 @@ over_line() {
 	char="${2:--}"
 	char="${char::1}"
 	line=$(sed "s/./$char/g" <<< "$title")
-	printf "%s\n%s\n"  "$line" "$title"
+	printf "%s\n%s\n" "$line" "$title"
 	return 0
 }
 
 find_rhd() {
 	# Rotation values. 1 = spinning drive, 0 = NVME, SSD, or not present
-	local rootrota homerota datarota
-	rootrota=$(awk '$NF == "/" {print $1}' < <(lsblk -o ROTA,MOUNTPOINT))
-	[[ "$rootrota" ]] || rootrota=0
-	homerota=$(awk '$NF == "/home" {print $1}' < <(lsblk -o ROTA,MOUNTPOINT))
-	[[ "$homerota" ]] || homerota=0
-	datarota=$(awk '$NF == "/data" {print $1}' < <(lsblk -o ROTA,MOUNTPOINT))
-	[[ "$datarota" ]] || datarota=0
-	echo "$rootrota$homerota$datarota"
+	local -i root_rotation home_rotation data_rotation
+	root_rotation=$(awk '$NF == "/" {print $1}' < <(lsblk -o ROTA,MOUNTPOINT))
+	[[ "$root_rotation" ]] || root_rotation=0
+	home_rotation=$(awk '$NF == "/home" {print $1}' < <(lsblk -o ROTA,MOUNTPOINT))
+	[[ "$home_rotation" ]] || home_rotation=0
+	data_rotation=$(awk '$NF == "/data" {print $1}' < <(lsblk -o ROTA,MOUNTPOINT))
+	[[ "$data_rotation" ]] || data_rotation=0
+	echo "$root_rotation$home_rotation$data_rotation"
 }
 
 defrag_report() {
@@ -70,7 +68,7 @@ main() {
 	local -r log_file=/var/log/defrag.log
 	local -r host_name="${HOSTNAME:-$(hostname)}"
 	local -r script="${0##*/}"
-	local - version="3.4.26248"
+	local - version="3.5.26339"
 	{
 		printf "Defrag Report for %s: %(%a %F %R)T\n\n" "$host_name" -1
 		defrag_report
