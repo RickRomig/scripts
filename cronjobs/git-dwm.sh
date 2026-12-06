@@ -7,8 +7,8 @@
 # Author       : Copyright © 2024 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 17 Jan 2024
-# Updated      : 05 Dec 2026
-# Version      : 2.6.26339
+# Updated      : 06 Dec 2026
+# Version      : 2.7.26340
 # Comments     : Includes both Gitea and GitHub repositories.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -54,10 +54,10 @@ create_snapshot() {
 
 main() {
 	local -i dom dow
-	dow=$(date +%u)		# day of week (0-6)
+	dow=$(date +%u)		# day of week (0-7)
 	dom=$(date +%d)		# day of month (01-31)
 	create_snapshot "daily"
-	(( dow == 0 )) && create_snapshot "weekly"
+	(( dow == 0 || dow == 7 )) && create_snapshot "weekly"
 	(( dom == 01 )) && create_snapshot "monthly"
 	exit
 }
