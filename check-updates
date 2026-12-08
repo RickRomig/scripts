@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2018, Richard Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Crated       : 08 Dec 2018
-# Updated      : 06 Dec 2026
-# Version      : 12.7.26340
+# Updated      : 08 Dec 2026
+# Version      : 12.9.26342
 # Comments     : For Debian/Ubuntu-based Linux distributions
 #              : apt-get is better suited than apt for use in scripts.
 #              : Lists available updates. Updates can be deferred.
@@ -34,7 +34,7 @@ source ~/bin/files/functionlib.bash || {
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="06 Dec 2026"
+	local -r updated="08 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
 	Performs a system update using either Apt-get or Nala.
@@ -97,7 +97,7 @@ update_apt_cache() {
 	current_time=$(date +%s)
 	updated_time=$(stat -c%Y "$cache_file")
 	time_diff=$(( current_time - updated_time ))
-	if [[ "$time_diff" -le "$threshold" ]]; then
+	if (( time_diff < threshold )); then
 		printf "%sApt cache is up to date.%s\n" "$orange" "$normal"
 	else
 		printf "%sUpdating apt cache...%s\n" "$orange" "$normal"
@@ -133,7 +133,7 @@ remove_orphans() {
 	local -i npkgs
 	npkgs=$(awk '$2 == "upgraded," {print $6}' <(apt-get autoremove -s))
 	printf "\n%sRemoving orphaned packages...%s\n" "$orange" "$normal"
-	if [[ "$npkgs" -gt 0 ]]; then
+	if (( npkgs > 0 )); then
 		sudo apt-get autoremove --purge -yy
 	else
 		printf "No packages to be removed.\n"
@@ -194,7 +194,7 @@ apt_menu() {
 }
 
 apt_update() {
-	local num_updates
+	local -i num_updates
 	sudo_login 1
 	printf "%sChecking for updates...%s\n" "$orange" "$normal"
 	update_apt_cache
@@ -266,7 +266,7 @@ other_checks() {
 main() {
 	SECONDS=0
 	local -r script="${0##*/}"
-	local -r version="12.7.26340"
+	local -r version="12.9.26342"
 	local -i exit_code=0
 	local -i noOpt=1
 	local -r optstr=":ahn"
