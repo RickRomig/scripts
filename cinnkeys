@@ -8,7 +8,7 @@
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.com
 # Created      : 12 May 2021
 # Updated      : 17 Nov 2026
-# Version      : 5.3.26321
+# Version      : 5.3.26342
 # Comments     : Cinnamon keybindings backup file stored in ~/.config
 #              : Tested with Cinnamon DE on Mint 19+, LMDE 5+, Debian 10+
 # TODO (Rick)  : Have not tested after dynamic scope update.
@@ -49,9 +49,6 @@ help() {
 }
 
 dump_to_backup() {
-	# local -r keybinds_db="$1"
-	# local -r config_dir="$2"
-	# local -r keybinds="$3"
 	printf "Dumping current keybindings to %s/%s.\n" "${config_dir##*/}" "$keybinds"
 	dconf dump "$keybinds_db" > "$config_dir/$keybinds"
 	printf "Cinnamon Keybindings dumped to %s/%s\n" "${config_dir##*/}" "$keybinds"
@@ -59,9 +56,6 @@ dump_to_backup() {
 }
 
 load_from_backup() {
-	# local -r keybinds_db="$1"
-	# local -r config_dir="$2"
-	# local -r keybinds="$3"
 	printf "Loading saved keybindings from %s/%s.\n" "${config_dir##*/}" "$keybinds"
 	dconf load "$keybinds_db" < "$config_dir/$keybinds"
 	printf "Cinnamon Keybindings loaded from %s/%s\n" "${config_dir##*/}" "$keybinds"
@@ -98,12 +92,12 @@ main() {
 	local opt OPTARG OPTIND
 	while getopts "$optstr" opt; do
 		case "$opt" in
-			c ) copy_from_repo #"$config_dir" "$keybinds"
-				load_from_backup ;; # "$keybinds_db" "$config_dir" "$keybinds" ;;
-			d ) dump_to_backup ;; # "$keybinds_db" "$config_dir" "$keybinds" ;;
+			c ) copy_from_repo
+				load_from_backup ;;
+			d ) dump_to_backup ;;
 			h ) help 0 ;;
 			l ) if [[ -f "$config_dir/$keybinds" ]]; then
-					load_from_backup #"$keybinds_db" "$config_dir" "$keybinds"
+					load_from_backup
 				else
 					printf "Cinnamon Keybindings backup does not exist.\n" >&2
 					help "$E_FILENOTFOUND"
