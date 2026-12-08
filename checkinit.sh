@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2022, Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 07 Sep 2022
-# Updated      : 06 Sep 2026
-# Version      : 2.2.26249
+# Updated      : 08 Dec 2026
+# Version      : 3.0.26342
 # Comments     :
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -25,28 +25,26 @@
 ###############################################################################
 
 get_init() {
-	if [[ $(cat /proc/1/comm) == "systemd" ]] ; then
-		echo "SystemD"
-	elif [[ $(awk '{print $1}' < <(/sbin/init --version 2>/dev/null)) == "SysV" ]]; then
-		echo "SysV"
-	elif [[ $(cat /proc/1/comm) == "runit" ]] ; then
-		echo "Runit"
-	elif [[ -f /sbin/openrc ]]; then
+	local init_sys
+	if [[ -f /sbin/openrc ]]; then
 		echo "OpenRC"
-	elif grep -q 'upstart' < <(/sbin/init --version 2>/dev/null); then
-		echo "Upstart"
 	else
-		echo "Undetermined"
+		init_sys=$(cat /proc/1/comm)
+		case "$init_sys" in
+			systemd ) echo "SystemD" ;;
+			init ) echo "SysV" ;;
+			runit ) echo "Runit" ;;
+			* ) echo "Undetermined"
+		esac
 	fi
 	return 0
 }
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="2.2.26218"
-	local -r short_line="---"
+	local -r version="3.0.26342"
 	printf "Init System: %s\n" "$(get_init)"
-	printf "%s\n%s %s\n" "$short_line" "$script" "$version"
+	printf "(%s %s)\n" "$script" "$version"
 	exit
 }
 
