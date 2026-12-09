@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2018, Richard Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Crated       : 08 Dec 2018
-# Updated      : 08 Dec 2026
-# Version      : 12.9.26342
+# Updated      : 09 Dec 2026
+# Version      : 12.10.26343
 # Comments     : For Debian/Ubuntu-based Linux distributions
 #              : apt-get is better suited than apt for use in scripts.
 #              : Lists available updates. Updates can be deferred.
@@ -34,7 +34,7 @@ source ~/bin/files/functionlib.bash || {
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="08 Dec 2026"
+	local -r updated="09 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
 	Performs a system update using either Apt-get or Nala.
@@ -62,8 +62,10 @@ show_header() {
 }
 
 system_reboot() {
-	[[ -f /var/run/reboot-required.pkgs ]] && cat /var/run/reboot-required.pkgs
 	printf "\n%s*** REBOOT REQUIRED ***%s\n" "$orange" "$normal"
+	[[ -f /var/run/reboot-required.pkgs ]] && {
+		printf "Packages requiring reboot: %s\n" "$(cat /var/run/reboot-required.pkgs)"
+	}
 	if default_no "Do you want to reboot now?"; then
 		printf "Rebooting the system...\n"
 		sleep 10
@@ -266,7 +268,7 @@ other_checks() {
 main() {
 	SECONDS=0
 	local -r script="${0##*/}"
-	local -r version="12.9.26342"
+	local -r version="12.10.26343"
 	local -i exit_code=0
 	local -i noOpt=1
 	local -r optstr=":ahn"
