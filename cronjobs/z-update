@@ -100,8 +100,10 @@ autoremove_packages() {
 }
 
 system_reboot() {
-	[[ -f /var/run/reboot-required.pkgs ]] && cat /var/run/reboot-required.pkgs
 	printf "\n*** REBOOT REQUIRED ***\n"
+	[[ -f /var/run/reboot-required.pkgs ]] && {
+		printf "Packagas requiring reboot: %s/n" "$(cat /var/run/reboot-required.pkgs)"
+	}
 	REBOOT_FLAG=0
 	return 0
 }
