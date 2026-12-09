@@ -83,7 +83,7 @@ get_updates() {
 		printf "\nPackages are up to date.\n"
 		return 0
 	fi
-	printf "\n*** Installing updates\ ***\n"
+	printf "\n*** Installing updates ***\n"
 	DEBIAN_FRONTEND=noninteractive /usr/bin/apt-get dist-upgrade -yy
 	return "$?"
 }
@@ -102,7 +102,7 @@ autoremove_packages() {
 system_reboot() {
 	printf "\n*** REBOOT REQUIRED ***\n"
 	[[ -f /var/run/reboot-required.pkgs ]] && {
-		printf "Packagas requiring reboot: %s/n" "$(cat /var/run/reboot-required.pkgs)"
+		printf "Packages requiring reboot: %s\n" "$(cat /var/run/reboot-required.pkgs)"
 	}
 	REBOOT_FLAG=0
 	return 0
@@ -118,7 +118,7 @@ main() {
 		printf "%s weekly update\n" "$lhost"
 		printf "Date: %(%a %F %R)T\n"
 		check_disk_space
-		printf "\n*** Checking for updates ***0m\n"
+		printf "\n*** Checking for updates ***\n"
 		get_updates
 		printf "\n*** Cleaning APT cache ***\n"
 		/usr/bin/apt-get autoclean
