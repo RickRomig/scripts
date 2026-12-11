@@ -7,9 +7,10 @@
 # Author       : Copyright © 2025, Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail | rick.romig@mymetronet.net
 # Created      : 28 Oct 2025
-# Updated      : 18 Nov 2026
-# Version      : 3.2.26322
+# Updated      : 11 Dec 2026
+# Version      : 4.0.26345
 # Comments     : Tested with Debian 12 (bookworm) & Debian 13 (trixie)
+#              : Installs and enables the repository, does not instally any software.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
 # License URL  : https://github.com/RickRomig/scripts/blob/main/LICENSE
@@ -64,27 +65,33 @@ Enabled: yes"
 	return 0
 }
 
-install_multimedia() {
+check_distro() {
 	local distro
 	distro="$(/usr/bin/lsb_release --codename --short)"
 	case "$distro" in
 		bookworm|trixie )
-			sudo_login 2
-			check_package wget
-			install_keyring && set_sources ;;
+			return "$TRUE" ;;
 		* )
 			printf "%s is not supported by this script.\n" "${distro^}"
-			return "$E_UNSUPPORTED"
+			return "$FALSE"
 	esac
+}
+
+install_multimedia() {
+	sudo_login 2
+	check_package wget
+	install_keyring && set_sources
 	return "$?"
 }
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="3.2.26322"
+	local -r version="4.0.26345"
 	local -i exit_code=0
+	printf "Adds the Debian Multimedia repository\n"
+	printf "to allow multimedia packages to be downloaded.\n"
 	create_tmp "dir"
-	install_multimedia
+	check_distro && install_multimedia
 	exit_code="$?"
 	over_line "$script $version"
 	exit "$exit_code"
