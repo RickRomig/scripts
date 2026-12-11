@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2022, Richard B. Romig,Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 25 Dec 2022
-# Updated      : 19 Nov 2026
-# Version      : 4.6.26322
+# Updated      : 11 Dec 2026
+# Version      : 4.7.26344
 # Comments     :
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -27,11 +27,9 @@
 # shellcheck source=/home/rick/bin/files/functionlib.bash
 . ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
 
-VERBOSE="$FALSE"
-
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="19 Nov 2026"
+	local -r updated="11 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version ($updated)
 	Installs/Removes Geany text editor and themes
@@ -126,13 +124,13 @@ remove_geany() {
 
 show_message() {
 	local -r message="$1"
-	[[ "$VERBOSE" == "$TRUE" ]] && echo "$message"
+	(( VERBOSE == TRUE )) && echo "$message"
 	return 0
 }
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="4.6.26322"
+	local -r version="4.7.26344"
 	local -i exit_code=0
 	local -i noOpt=1
 	local -r optstr=":chirtv"
@@ -145,7 +143,7 @@ main() {
 			i ) install_geany ;;
 			r ) remove_geany ;;
 			t ) clone_themes ;;
-			v ) VERBOSE="$TRUE"
+			v ) VERBOSE=TRUE
 				show_message "Verbose mode enabled." ;;
 			? ) printf "%s Invalid option -%s\n" "$RED_ERROR" "$OPTARG" >&2
 				help "$E_INVALID_ARG"
@@ -162,4 +160,5 @@ main() {
 	exit "$exit_code"
 }
 
+VERBOSE=FALSE
 main "$@"
