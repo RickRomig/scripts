@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2019, Richard B. Romig
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 12 Dec 2019
-# Updated      : 19 Nov 2026
-# Version      : 7.11.26323
+# Updated      : 11 Dec 2026
+# Version      : 7.12.26345
 # Comments     : For Debian, Ubuntu, Mint ... (Code from Brave's instructions)
 #              : Only supported on 64-bit AMD/Intel architectures (amd64/x86_64).
 # TODO (Rick)  :
@@ -31,11 +31,9 @@ source ~/bin/files/functionlib.bash || {
 	exit 1
 }
 
-VERBOSE="FALSE"
-
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="19 Nov 2026"
+	local -r updated="11 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Updated: ($updated)
 	Installs/Removes the Brave browser
@@ -62,7 +60,7 @@ check_dependencies() {
 
 show_message() {
 	local message="$1"
-	[[ "$VERBOSE" == "$TRUE" ]] && echo "$message"
+	(( VERBOSE == TRUE )) && echo "$message"
 	return 0
 }
 
@@ -143,7 +141,7 @@ remove_brave() {
 
 main(){
 	local -r script="${0##*/}"
-	local -r version="7.11.26323"
+	local -r version="7.12.26345"
 	local -i exit_code=0
 	local -i noOpt=1
 	local -r optstr=":hirv"
@@ -153,7 +151,7 @@ main(){
 			h ) help 0 ;;
 			i ) check_dependencies && install_brave_browser ;;
 			r ) remove_brave ;;
-			v ) VERBOSE="$TRUE"
+			v ) VERBOSE=TRUE
 				show_message "Verbose mode enabled." ;;
 			? ) printf "%s Invalid option -%s\n" "$RED_ERROR" "$OPTARG" >&2
 				help "$E_INVALID_ARG"
@@ -170,4 +168,5 @@ main(){
 	exit "$exit_code"
 }
 
+VERBOSE=FALSE
 main "$@"
