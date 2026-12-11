@@ -7,8 +7,8 @@
 # Author       : Copyright © 2026, Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail | rick.romig@mymetronet.net
 # Created      : 13 Jul 2026
-# Updated      : 19 Nov 2026
-# Version      : 1.8.26323
+# Updated      : 11 Dec 2026
+# Version      : 1.9.26345
 # Comments     : Does not overwrite current Brave Browser version
 #              : To downgrade to the original standard Brave:
 #              : Go to brave://flags/#brave-origin and change flag to Disabled
@@ -29,11 +29,9 @@
 # shellcheck source=/home/rick/bin/files/functionlib.bash
 . ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
 
-VERBOSE="$FALSE"
-
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="19 Nov 2026"
+	local -r updated="11 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
 	Installs/Removes Brave Origin
@@ -67,7 +65,7 @@ brave_version() {
 
 show_message() {
 	local message="$1"
-	[[ "$VERBOSE" == "$TRUE" ]] && echo "$message"
+	(( VERBOSE == TRUE )) && echo "$message"
 	return 0
 }
 
@@ -129,7 +127,7 @@ remove_brave_origin() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="1.8.26323"
+	local -r version="1.9.26345"
 	local -i exit_code=0
 	local -i noOpt=1
 	local -r optstr=":hirv"
@@ -139,7 +137,7 @@ main() {
 			h ) help 0 ;;
 			i ) check_dependencies && install_brave_origin ;;
 			r ) remove_brave_origin ;;
-			v ) VERBOSE="$TRUE"
+			v ) VERBOSE=TRUE
 				show_message "Verbose mode enabled." ;;
 			? ) printf "%s Invalid option -%s\n" "$RED_ERROR" "$OPTARG" >&2
 				help "$E_INVALID_ARG"
