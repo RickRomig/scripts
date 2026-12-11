@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 ##############################################################################
 # Script Name  : install-driver-manager
-# Description  : Installs the Linu Mint Driver Manager on LMDE 7 (Gigi) & Debian 13 (Trixie)
+# Description  : Installs the Linu Mint Driver Manager on LMDE 7, Debian 13, Devuan 6.1.1
 # Dependencies : wget
 # Arguments    : None
 # Author       : Copyright © 2025, Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail | rick.romig@mymetronet.net
 # Created      : 05 Nov 2025
-# Updated      : 29 Oct 2026
-# Version      : 1.9.26302
+# Updated      : 10 Dec 2026
+# Version      : 2.0.26344
 # Comments     : Based on instructions provided by Andrea Borman
 #              : YouTube - https://www.youtube.com/watch?v=-Q_U5lLTxmU
 #              : CAUTION! Use at your own risk.
@@ -28,47 +28,48 @@
 ###############################################################################
 
 # shellcheck source=/home/rick/bin/files/functionlib.bash
-. ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
+. ~/bin/files/functionlib.bash || {
+	printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"
+	exit 1
+}
 
 check_codename() {
-	local -i code=0
 	local codename
 	codename=$(/usr/bin/lsb_release --codename --short)
 	case "$codename" in
-		trixie|gigi )
-			printf "Installing the Linux Mint Driver Manager on LMDE 7 (Gigi) & Debian 13 (Trixie)...\n"
-			check_package wget
-			create_tmp "dir"
-			install_packages ;;
+		excalibur|gigi|trixie )
+			return "$TRUE" ;;
 		* )
-			printf "Only Debian 13 and LMDE 7 are supported at this time.\n" >&2
-			code="$E_UNSUPPORTED"
+			printf "%s is unsupported.\n" "${codename^}"
+			return "$FALSE" ;;
 	esac
-	return "$code"
 }
 
 install_packages() {
-	local -i idx
-	local -r urls=(
+	local -i index
+	local -r package_urls=(
 		"http://packages.linuxmint.com/pool/main/m/mint-info"
 		"http://packages.linuxmint.com/pool/main/m/mintsystem"
+		"http://packages.linuxmint.com/pool/main/m/mintdrivers"
 		"http://launchpadlibrarian.net/643489850"
 		"http://launchpadlibrarian.net/689619190"
-		"http://packages.linuxmint.com/pool/main/m/mintdrivers"
 	)
 	local -r packages=(
 		"mint-info-cinnamon_2025.11.11_all.deb"
 		"mintsystem_8.6.5_all.deb"
+		"mintdrivers_1.8.8_all.deb"
 		"python3-xkit_0.5.0ubuntu6_all.deb"
 		"ubuntu-drivers-common_0.9.7.6_amd64.deb"
-		"mintdrivers_1.8.8_all.deb"
 	)
 	sudo_login 2
-	for (( idx=0; idx < "${#urls[@]}"; idx++ )); do
-		printf "Installing %s...\n" "${packages[idx]}"
-		wget -q -P "$TMP_DIR" "${urls[idx]}/${packages[idx]}"
-		sudo dpkg -i "$TMP_DIR/${packages[idx]}"; sudo apt-get install --fix-broken
-		printf "%s installed.\n" "${packages[idx]}"
+	check_package wget
+	create_tmp "dir"
+	printf "Installing the Linux Mint Driver Manager...\n"
+	for (( index=0; index < "${#package_urls[@]}"; index++ )); do
+		printf "Installing %s...\n" "${packages[index]}"
+		wget -q -P "$TMP_DIR" "${package_urls[index]}/${packages[index]}"
+		sudo dpkg -i "$TMP_DIR/${packages[index]}"; sudo apt-get install --fix-broken
+		printf "%s installed.\n" "${packages[index]}"
 	done
 	printf "Mint Driver Manager installed.\n"
 	return 0
@@ -76,9 +77,9 @@ install_packages() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="1.9.26302"
+	local -r version="2.0.26344"
 	local -i exit_code=0
-	check_codename
+	check_codename && install_packages
 	exit_code="$?"
 	over_line "$script $version"
 	exit "$exit_code"
