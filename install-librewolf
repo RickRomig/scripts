@@ -7,8 +7,8 @@
 # Author       : Copyright © 2025 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail | rick.romig@mymetronet.net
 # Created      : 01 Mar 2025
-# Updated      : 21 Nov 2026
-# Version      : 1.13.26325
+# Updated      : 11 Dec 2026
+# Version      : 1.14.26345
 # Comments     : Instructions obtained from https://librewolf.net/
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -30,11 +30,9 @@
 	exit 1
 }
 
-VERBOSE="$FALSE"
-
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="21 Nov 2026"
+	local -r updated="11 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
 	Installs/removes LibreWolf browser.
@@ -56,7 +54,7 @@ lw_version() {
 
 show_message() {
 	local -r message="$1"
-	[[ "$VERBOSE" == "$TRUE" ]] && echo "$message"
+	(( VERBOSE == TRUE )) && echo "$message"
 	return 0
 }
 
@@ -117,7 +115,7 @@ remove_librewolf() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="1.13.26325"
+	local -r version="1.14.26345"
 	local -i exit_code=0
 	local -i noOpt=1
 	local -r optstr=":hirv"
@@ -127,7 +125,7 @@ main() {
 			h ) help 0 ;;
 			i ) install_librewolf ;;
 			r ) remove_librewolf ;;
-			v ) VERBOSE="$TRUE"
+			v ) VERBOSE=TRUE
 				show_message "Verbose mode enabled." ;;
 			? ) printf "%s Invalid option -%s\n" "$RED_ERROR" "$OPTARG" >&2
 				help "$E_INVALID_ARG"
@@ -144,4 +142,5 @@ main() {
 	exit "$exit_code"
 }
 
+VERBOSE=TRUE
 main "$@"
