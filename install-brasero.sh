@@ -7,8 +7,8 @@
 # Author       : Copyright © 2026, Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail | rick.romig@mymetronet.net
 # Created      : 14 Feb 2026
-# Updated      : 19 Nov 2026
-# Version      : 2.5.26323
+# Updated      : 10 Dec 2026
+# Version      : 2.6.26344
 # Comments     : Thanks to Joe Collins and Matt Hartley for the fix to the permissions problem.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -32,7 +32,7 @@
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="19 Nov 2026"
+	local -r updated="10 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
 	Installs Brasero CD/DVD writeer
@@ -70,10 +70,8 @@ append_mimeapps() {
 	local -r applications_dir=~/.local/share/applications
 	local -r brasero_mimes=("x-content/blank-cd=brasero.desktop;" "x-content/blank-dvd=brasero.desktop;")
 	[[ -d "$applications_dir" ]] || mkdir -p "$applications_dir"
-	[[ -f "$applications_dir/mimeapps.list" ]] || touch "$applications_dir/mimeapps.list"
-	printf  "Updating mimeapps.iist...\n"
+	printf  "Updating mimeapps.list...\n"
 	tee -a "$applications_dir/mimeapps.list" < <(printf "%s\n" "${brasero_mimes[@]}")
-	grep -w brasero "$applications_dir/mimeapps.list"
 	return 0
 }
 
@@ -118,7 +116,7 @@ remove_brasero() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="2.5.26323"
+	local -r version="2.6.26344"
 	local -i exit_code=0
 	local -i reboot_flag=1
 	local -i noOpt=1
@@ -129,8 +127,7 @@ main() {
 			h ) help 0 ;;
 			i ) install_brasero && reboot_flag=0 ;;
 			r ) remove_brasero ;;
-			? )
-				printf "%s Invalid option -%s\n" "$RED_ERROR" "$OPTARG" >&2
+			? ) printf "%s Invalid option -%s\n" "$RED_ERROR" "$OPTARG" >&2
 				help "$E_INVALID_ARG"
 		esac
 		exit_code="$?"
