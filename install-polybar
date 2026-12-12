@@ -38,7 +38,7 @@ copy_polybar_config() {
 	printf "Copying the Polybar configuration files ...\n"
 	[[ -f "$polybar_d/config.ini" ]] && cpv_base "$polybar_d/config.ini" "$polybar_d/config.ini.bak"
 	cpa_base "$repository/polybar" "$polybar_d"
-	[[ -x "$polybar_d/polybar-i3" ]] || chmod +x "$polybar_d/polybar-i3"
+	[[ -f "$polybar_d/polybar-i3" &&  ! -x "$polybar_d/polybar-i3" ]] && chmod +x "$polybar_d/polybar-i3"
 	configure_modules
 	return 0
 }
