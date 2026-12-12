@@ -7,8 +7,8 @@
 # Author       : Copyright © 2024 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 24 Jan 2024
-# Updated      : 21 Nov 2026
-# Version      : 7.5.26325
+# Updated      : 12 Dec 2026
+# Version      : 7.6.26346
 # Comments     : Remove Distro, Flatpak, or Snap version before installing.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -25,13 +25,14 @@
 ###############################################################################
 
 # shellcheck source=/home/rick/bin/files/functionlib.bash
-. ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
-
-VERBOSE="FALSE"
+. ~/bin/files/functionlib.bash || {
+	printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"
+	exit 1
+}
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated=" 21 Nov 2026"
+	local -r updated="12 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
 	Installs/Removes Mozilla repository version of Firefox.
@@ -48,7 +49,7 @@ help() {
 
 show_message() {
 	local message="$1"
-	[[ "$VERBOSE" == "$TRUE" ]] && echo "$message"
+	(( VERBOSE == TRUE )) && echo "$message"
 	return 0
 }
 
@@ -63,14 +64,20 @@ mozilla_deb() {
 
 other_firefox() {
 	if grep -q '^ii' < <(dpkg -l firefox-esr); then
-		printf "Firefox ESR\n"
+		printf "Firefox ESR installed.\n"
 		return "$TRUE"
 	elif grep -q 'ii.*linuxmint' < <(dpkg -l firefox); then
-		printf "Linux Mint Firefox\n"
+		printf "Linux Mint Firefox installed.\n"
 		return "$TRUE"
 	elif installed flatpak || installed snapd; then
-		grep -q firefox < <(flatpak list 2>/dev/null) && { printf "Flatpak Firefox\n"; return "$TRUE"; }
-		snap list firefox 2>/dev/null && { printf "Snap Firefox\n"; return "$TRUE"; }
+		grep -q firefox < <(flatpak list 2>/dev/null) && {
+			printf "Flatpak Firefox installed.\n"
+			return "$TRUE"
+		}
+		snap list firefox 2>/dev/null && {
+			printf "Snap Firefox installed.\n"
+			return "$TRUE"
+		}
 	else
 		return "$FALSE"
 	fi
@@ -78,7 +85,7 @@ other_firefox() {
 
 create_preference_file() {
 	# Preference file to prioritize packages from Mozilla repository
-	local -r mozilla_pref="/etc/apt/preferences.d/mozilla.pref"
+	local -r mozilla_pref=/etc/apt/preferences.d/mozilla.pref
 	show_message "Creating preference file..."
 	sudo tee $mozilla_pref <<< \
 "Package: *
@@ -121,10 +128,10 @@ install_mozilla_firefox() {
 		return "$E_FILE_EXISTS"
 	fi
 	if other_firefox; then
-		printf "Remove other versions before installing the Mozilla package.\n" >&2
+		printf "Remove before installing the Mozilla Firefox DEB package.\n" >&2
 		return "$E_FILE_EXISTS"
 	fi
-	local -r key_file="/etc/apt/keyrings/packages.mozilla.org.asc"
+	local -r key_file=/etc/apt/keyrings/packages.mozilla.org.asc
 	printf "Installing the Mozilla Firefox DEB package...\n"
 	set_gpg_key
 	set_sources
@@ -158,31 +165,32 @@ remove_mozilla_firefox() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="7.5.26325"
+	local -r version="7.6.26346"
 	local -i exit_code=0
 	local opt OPTARG OPTIND
 	local -i noOpt=1
 	local -r optstr=":hirv"
 	while getopts "$optstr" opt; do
 		case "$opt" in
-			h ) help "$script" "$version" 0 ;;
+			h ) help 0 ;;
 			i ) install_mozilla_firefox ;;
 			r ) remove_mozilla_firefox ;;
-			v ) VERBOSE="$TRUE"
+			v ) VERBOSE=TRUE
 				show_message "Verbose mode enabled." ;;
 			? ) printf "%s Invalid option -%s\n" "$RED_ERROR" "$OPTARG" >&2
-				help "$script" "$version" "$E_INVALID_ARG"
+				help "$E_INVALID_ARG"
 		esac
 		exit_code="$?"
 		noOpt=0
 	done
 	if (( noOpt == 1 )); then
 		printf "%s No argument passed.\n" "$RED_ERROR" >&2
-		help "$script" "$version" "$E_MISSING_ARG"
+		help "$E_MISSING_ARG"
 	fi
 	shift "$(( OPTIND - 1 ))"
 	over_line "$script $version"
 	exit "$exit_code"
 }
 
+VERBOSE=TRUE
 main "$@"
