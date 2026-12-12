@@ -7,8 +7,8 @@
 # Author       : Copyright © 2023 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 16 Nov 2023
-# Updated      : 21 Nov 2026
-# Version      : 2.13.26325
+# Updated      : 12 Dec 2026
+# Version      : 2.14.26346
 # Comments     :
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -47,8 +47,8 @@ configure_modules() {
 	local -r cfg_file="config.ini"
 	local b_name e_name w_name
 	# Get device names from the system.
-	e_name=$(awk '/ethernet/ {print $1}' < <(/usr/bin/nmcli dev))
-	w_name=$(awk '/wifi/ {print $1}' < <(/usr/bin/nmcli dev))
+	e_name=$(awk -F/ '{print $NF}' < <(find /sys/class/net -name "e*"))
+	w_name=$(awk -F/ '{print $NF}' < <(find /sys/class/net -name "w*"))
 	b_name=$(awk -F/ '{printf $NF}' < <(find /sys/class/power_supply/ -name "BAT*"))
 
 	# Apply device names or exclude modules as required.
@@ -88,7 +88,7 @@ install_polybar() {
 
 main() {
 	local script="${0##*/}"
-	local version="2.13.26325"
+	local version="2.14.26346"
 	local -i exit_code=0
 	printf "Installs Polybar on Debian with i3wm.\n"
 	if installed polybar; then
