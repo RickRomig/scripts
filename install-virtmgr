@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2011, Richard B. Romig, MosfaNet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 10 Feb 2021
-# Updated      : 29 Oct 2026
-# Version      : 4.1.26302
+# Updated      : 14 Dec 2026
+# Version      : 4.2.26348
 # Comments     : Based on Chris Titus video for installing virt-manager:
 #              : https://www.youtube.com/watch?v=ozYKkaVK0_A
 # TODO (Rick)  : Set up default image pool in home directory.
@@ -44,7 +44,7 @@ check_processor() {
 	local proc64
 	proc64=$(grep -Ec ' lm ' /proc/cpuinfo); declare -r proc64
 	printf "* Processor is "
-	if [[ "$proc64" -gt 0 ]]; then
+	if (( proc64 > 0 )); then
 		printf "64-bit.\n"
 		return 0
 	else
@@ -57,7 +57,7 @@ check_bios() {
 	local vcpu
 	vcpu=$(grep -Ec 'vmx|svm' /proc/cpuinfo); declare -r vcpu
 	printf "* Virtualization is "
-	if [[ "$vcpu" -gt 0 ]]; then
+	if (( vcpu > 0 )); then
 		printf "enabled in the BIOS.\n"
 		return 0
 	else
@@ -72,7 +72,7 @@ check_requirements() {
 	check_kernel || virt_flag="$E_UNSUPPORTED"
 	check_processor || virt_flag="$E_UNSUPPORTED"
 	check_bios || virt_flag="$E_UNSUPPORTED"
-	if [[ "$virt_flag" -ne 0 ]]; then
+	if (( virt_flag != 0 )); then
 		printf "\nSystem does not meet all requirements to install KVM/QEMU.\n" >&2
 		printf "KVM/QEMU requires a 64-bit kernel, a 64-bit processor,\n" >&2
 		printf "and virtualization to be enabled in the BIOS.\n" >&2
@@ -176,7 +176,7 @@ install_and_setup() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="4.1.26302"
+	local -r version="4.2.26348"
 	local -i exit_code=0
 	printf "Installs Virt-Manager and KVM/QEMU...\n\n"
 	if check_requirements; then
