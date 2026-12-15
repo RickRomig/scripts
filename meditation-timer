@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2021, Richard B. Romig, LudditeGeek@Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 06 Jul 2021
-# Updated      : 30 Oct 2026
-# Version      : 3.2.26303
+# Updated      : 15 Dec 2026
+# Version      : 4.0.26349
 # Comments     : Original script found on Reddit r/dharmmawheel, posted by u/Jhanna4
 # TODO (Rick)  : Work on getting sound functions to work with Pipewire audio.
 # License      : GNU General Public License, version 2.0
@@ -25,10 +25,12 @@
 ###############################################################################
 
 # shellcheck source=/home/rick/bin/files/functionlib.bash
-. ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
+. ~/bin/files/functionlib.bash || {
+	printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"
+	exit 1
+}
 
 usage() {
-	local -r script="$1"
 	cat <<- _USAGE_
 	${orange}Usage:${normal} $script <minutes> [volume 0-100]
 	Meditation time is set in minutes. Only enter integers greater than 0. The default is 20 minutes.
@@ -38,32 +40,32 @@ usage() {
 	exit "$E_INVALID_ARG"
 }
 
-is_valid_integer() {
-	local -r value="$1"
+is_valid_volume() {
+	# regex to test if valid positive integer value
 	local -r re="^[0-9]+$"
-	[[ $value =~ $re ]] || return "$FALSE"
-	[[ $value -ge 0 && $value -le 100 ]] && return "$TRUE" || return "$FALSE"
+	[[ $volume =~ $re ]] || return "$FALSE"
+	(( volume > 0 && volume < 101 )) && return "$TRUE" || return "$FALSE"
 	return 0
 }
 
-get_volume() {
+get_current_volume() {
 	# Get the cuurent volume setting (percentage, ie 50%)
-	local volume
-	volume=$(awk -F'[][]' 'END{print $2}' < <(amixer get Master))
-	echo "$volume"
+	local current_volume
+	current_volume=$(awk -F'[][]' 'END{print $2}' < <(/usr/bin/amixer get Master))
+	echo "$current_volume"
 	return 0
 }
 
 set_volume() {
 	# Set the volume for audio file or reset to original volume (volume is a percentage, ie 60%)
 	local volume="$1"
-	amixer set Master "$volume" > /dev/null
+	/usr/bin/amixer set Master "$volume" > /dev/null
 }
 
 set_playback_volume() {
-	local volume="${1:-50}"  # Default volume setting is 50%.
+	# Default volume setting is 50%.
 	# set to default if not a valid integer
-	is_valid_integer "$volume" || volume="50"
+	is_valid_volume || volume="50"
 	# make volume a percent for use by amixer
 	volume+="%"
 	set_volume "$volume"
@@ -72,16 +74,15 @@ set_playback_volume() {
 
 play_sound() {
 	# Play an audio file as a background process.
-	local -r sound="$1"
-	/usr/bin/aplay "$sound" > /dev/null 2>&1 &
+	/usr/bin/aplay "$audio_file" > /dev/null 2>&1 &
 	return 0
 }
 
 set_meditation_time() {
-	local -i minutes="${1:-20}"  # Default time is 20 minutes.
+	# Default time is 20 minutes.
 	# set to default if not a digit or equal to 0
-	[[ "${minutes//[0-9]/}" || "$minutes" -eq 0 ]] && minutes=20
-	echo "$minutes"
+	(( med_time == 0 )) && med_time=20
+	echo "$med_time"
 	return 0
 }
 
@@ -105,16 +106,18 @@ screensaver_on() {
 
 prep_countdown() {
 	# Allow 10 seconds to prepare for meditation
-	local -i count
-	for count in {10..1}; do printf "\t%02d\r" "$count"; sleep 1; done
+	local -i countdown
+	for countdown in {10..1}; do
+		printf "\t%02d\r" "$countdown"
+		sleep 1
+	done
 	return 0
 }
 
 meditation_timer() {
 	local -i hours interval minutes seconds sec_rem
-	local -ri min="$1"
-	sec_rem=$(( 60 * min ))
-	while [[ "$sec_rem" -gt 0 ]]; do
+	sec_rem=$(( 60 * meditation_time ))
+	while (( sec_rem > 0 )); do
 		sec_rem=$(( sec_rem - 1 ))
 		interval="$sec_rem"
 		seconds=$(( interval % 60 ))
@@ -133,21 +136,17 @@ meditation_timer() {
 }
 
 meditate() {
-	local -r minutes="$1"
-	local volume="$2"
-	local meditation_time orig_volume script_dir
-	script_dir=$(dirname "$(readlink -f "${0}")")
-	local -r audio_file="$script_dir/files/Tibetan_bowl.wav"
-	orig_volume=$(get_volume)  # orig_volume is a percentage, ie 87%
-	meditation_time=$(set_meditation_time "$minutes")
-	set_playback_volume "$volume"
-
+	local meditation_time orig_volume
+	local -r audio_file=~/bin/files/Tibetan_bowl.wav
+	orig_volume=$(get_current_volume)  # orig_volume is a percentage, ie 87%
+	meditation_time=$(set_meditation_time "$med_time")
+	set_playback_volume
 	printf "\n\t\U2638 %sMeditation Timer%s \U2638 \n\n" "$green" "$normal"
 	screensaver_off
 	prep_countdown
-	play_sound "$audio_file"
-	meditation_timer "$meditation_time"
-	play_sound "$audio_file"
+	play_sound
+	meditation_timer
+	play_sound
 	sleep 30  # wait for audio file to finish
 	set_volume "$orig_volume"
 	printf "\n"
@@ -156,14 +155,14 @@ meditate() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="3.2.26303"
-	local minutes="$1"
-	[[ "$minutes" == "-h" || "$minutes" == "--help" ]] && usage "$script"
-	local volume="$2"
+	local -r version="4.0.26349"
+	[[ "$1" == "-h" || "$1" == "--help" ]] && usage
+	local med_time="${1:-20}"
+	local volume="${2:-50}"
 	trap screensaver_on EXIT
 	check_package alsa-utils
 	clearscreen
-	meditate "$minutes" "$volume"
+	meditate
 	printf "\n\U2638 %s %s\n" "$script" "$version"
 	printf "\UA9 2021-2026 Richard B. Romig\n"
 	exit
