@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2020 Richard B. Romig, LudditeGeek@Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 18 May 2020
-# Updated      : 25 Nov 2026
-# Version      : 6.3.26329
+# Updated      : 15 Dec 2026
+# Version      : 7.0.26349
 # Comments     : Mount points are at ~/mnt/ (HOME directory)
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -25,18 +25,24 @@
 ###############################################################################
 
 # shellcheck source=/home/rick/bin/files/functionlib.bash
-. ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
+. ~/bin/files/functionlib.bash || {
+	printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"
+	exit 1
+}
 
 help() {
-	local -r updated="25 Nov 2026"
+	local -r updated="15 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Updated $updated
 	Mounts/Unmounts an SSHFS share.
 	${green}Usage:${normal}
-	Select the SSHFS share to mount from the menu.
-	If the share is not already mounted, it will be mounted.
-	If the share is currently mounted, you will be asked if you want to unmount the share.
-	When unmounting the share, be sure you are not in the mount point.
+	1. Select the SSHFS share to mount from the menu by highlighting,
+	selecting with a mouse, or entering the IP number of the selection.
+	2. Exit the menu with no sleection by pressing the ESC key.
+	Notes:
+	- If the share is not already mounted, it will be mounted.
+	- If the share is currently mounted, you will be asked if you want to unmount the share.
+	- When unmounting the share, be sure you are not in the mount point.
 	_HELP_
 	exit 0
 }
@@ -109,6 +115,18 @@ handle_mount() {
 }
 
 select_share() {
+	local -r fmenu="fzf --header=SHARES \
+		--layout=reverse \
+		--exact \
+		--border=bold \
+		--border=rounded \
+		--margin=5% \
+		--color=dark \
+		--height=95% \
+		--info=hidden \
+		--header-first \
+		--bind change:top \
+		--prompt"
 	local -r share_list=(
 		"4 NASD97167"
 		"10 hp-800g2-sff"
@@ -127,35 +145,24 @@ select_share() {
 		"23 hp-2560p"
 		"24 e-475m"
 	)
-	local -i share_ip index
-	local _opt share_name
-	COLUMNS="100"
-	PS3="Select a share to mount. ("$(( 1 + ${#share_list[@]} ))" to quit.) "
-	select _opt in "${share_list[@]}"; do
-		if (( REPLY == 1 + ${#share_list[@]} )); then
-			printf "Exiting. No share selected.\n"
-			return 0
-		elif (( REPLY > 0 && REPLY <= ${#share_list[@]} )); then
-			index=$(( REPLY - 1 ))
-			break
-		else
-			printf "Invalid option. Choose 1 - %d. %d to quit.\n" "${#share_list[@]}" "$(( 1 + ${#share_list[@]} ))"
-		fi
-	done
-	share_ip=$(cut -d' ' -f1 <<< "${share_list[index]}")
-	share_name=$(cut -d' ' -f2 <<< "${share_list[index]}")
-	printf "Share IP = %d\n" "$share_ip"
-	printf "Share name: %s\n" "$share_name"
+	local -i share_ip
+	local selected_share share_name
+	selected_share=$($fmenu "Select remote share: " < <(printf "%s\n" "${share_list[@]}"))
+	if [[ -z "$selected_share" ]]; then
+		printf "%s No remote share selected.\n" "$RED_WARNING" >&2
+		return "$E_MISSING_ARG"
+	fi
+	share_ip=$(cut -d' ' -f1 <<< "$selected_share")
+	share_name=$(cut -d' ' -f2 <<< "$selected_share")
 	handle_mount
 	return "$?"
 }
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="6.3.26329"
+	local -r version="7.0.26349"
 	local -i exit_code=0
-	local share_name share_ip
-	[[ "$1" == '-h' || "$1" == --help ]] && help
+	[[ "$1" == '-h' || "$1" == --help ]] && help 0
 	check_package sshfs
 	printf "Mount or unmount an SSHFS share.\n"
 	select_share
