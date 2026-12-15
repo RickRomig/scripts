@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2022, Richard B. Romig, 04 Jul 2022
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 04 Jul 2022
-# Updated      : 25 Nov 2026
-# Version      : 2.27.26329
+# Updated      : 15 Dec2026
+# Version      : 3.0.26349
 # Comments     : For use with BU backup script.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -25,11 +25,14 @@
 ###############################################################################
 
 # shellcheck source=/home/rick/bin/files/functionlib.bash
-. ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
+. ~/bin/files/functionlib.bash || {
+	printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"
+	exit 1
+}
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="25 Nov 2026"
+	local -r updated="15 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Updated $updated
 	Mounts/Unmounts USB backup drive for the BU script.
@@ -47,30 +50,34 @@ help() {
 }
 
 mount_bu() {
+	code=0
 	local usbdrv
 	usbdrv="$(awk '/BU_Drive/ {print $1}' < <(lsblk -fs))"
 	sudo_login 2
 	printf "Mounting backup drive: /dev/%s to %s ...\n" "$usbdrv" "$mount_point"
 	[[ -d "$mount_point" ]] || sudo mkdir -p "$mount_point"
 	sudo mount /dev/"$usbdrv" "$mount_point"
+	code="$?"
 	printf "Backup drive (/dev/%s) is mounted at %s\n" "$usbdrv" "$(awk '/BU_Drive/ {print $3}' < <(mount))"
 	notify-send -t 2000 -i "$HOME/.icons/usb-drive-fill.png" "BU_Drive" "is mounted"
-	return 0
+	return "$code"
 }
 
 umount_bu() {
+	code=0
 	local usbdrv
 	usbdrv=$(awk '/BU_Drive/ {print $1}' < <(mount))
 	sudo_login 2
 	printf "Unmounting USB Backup drive at %s ...\n" "$mount_point"
 	sudo umount "$mount_point"
+	code="$?"
 	printf "BU_Drive (%s) is unmounted.\n" "$usbdrv"
 	pgrep -x nemo >/dev/null && nemo --quit
 	notify-send -t 2000 -i "$HOME/.icons/usb-drive-fill.png" "BU_Drive" "is unmounted"
-	return 0
+	return "$code"
 }
 
-bu_status() {
+bu_mounted() {
 	printf "BU_Drive is "
 	if grep -qw BU_Drive < <(lsblk); then
 		printf "mounted.\n"
@@ -83,27 +90,43 @@ bu_status() {
 	fi
 }
 
+usb_attached() {
+	grep -qw 'usb' < <(lsblk -S -o TRAN) && return "$TRUE" || return "$FALSE"
+}
+
 main() {
 	local -r script="${0##*/}"
-	local -r version="2.27.26329"
+	local -r version="3.0.26349"
 	local -r mount_point="/media/$USER/BU_Drive"
+	local -i exit_code=0
 	local opt OPTARG OPTIND
 	local -i noOpt=1
 	local -r optstr=":hmsu"
 	while getopts "$optstr" opt; do
 		case "$opt" in
 			h ) help 0 ;;
-			m ) grep -qw 'usb' < <(lsblk -S -o TRAN) || die "BU_Drive not attached." "$E_DRIVE_ERROR"
-				if bu_status; then
+			m ) if ! usb_attached; then
+					printf "%s BU_Drive not attached.\n" "$RED_ERROR" >&2
+					exit_code="$E_DRIVE_ERROR"
+				elif bu_mounted; then
 					printf "BU_Drive is mounted. No further action necessary.\n"
 				else
-					mount_bu "$mount_point"
+					mount_bu
+					exit_code="$?"
 				fi ;;
-			s ) grep -qw 'usb' < <(lsblk -S -o TRAN) || die "BU_Drive not attached." "$E_DRIVE_ERROR"
-				bu_status ;;
-			u ) grep -qw 'usb' < <(lsblk -S -o TRAN) || die "BU_Drive not attached." "$E_DRIVE_ERROR"
-				if bu_status; then
-					umount_bu "$mount_point"
+			s ) if ! usb_attached; then
+					printf "%s BU_Drive not attached.\n" "$RED_ERROR" >&2
+					exit_code="$E_DRIVE_ERROR"
+				else
+					bu_mounted
+					exit_code="$?"
+				fi ;;
+			u ) if ! usb_attached; then
+					printf "%s BU_Drive not attached.\n" "$RED_ERROR" >&2
+					exit_code="$E_DRIVE_ERROR"
+				elif bu_mounted; then
+					umount_bu
+					exit_code="$?"
 				else
 					printf "BU_Drive is not mounted. No further action necessary.\n"
 				fi ;;
@@ -118,7 +141,7 @@ main() {
 	fi
 	shift "$(( OPTIND - 1 ))"
 	over_line "$script $version"
-	exit
+	exit "$exit_code"
 }
 
 main "$@"
