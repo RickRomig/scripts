@@ -7,8 +7,8 @@
 # Author       : Copyright © 2019 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail.com | eick.romig@mymetronet.net
 # Created      : 09 Apr 2019
-# Updated      : 23 Nov 2026
-# Version      : 4.0.26327
+# Updated      : 15 Dec 2026
+# Version      : 4.1.26349
 # Comment      : Should be run from the project's main directory.
 # TODO (rick)  :
 # License      : GNU General Public License, version 2.0
@@ -35,9 +35,9 @@ create_readme() {
 	today=$(date +"%d %B %Y")
 	script_dir=$(dirname "$(readlink -f "${0}")")
 	# script_dir=~/bin/
-	printf "Creating the README.md for the %s project...\n" "$project"
+	printf "Creating the README.md for the %s project...\n" "${project^}"
 	sed -e '1d' \
-		-e "s/<PROJECT>/$project/" \
+		-e "s/<PROJECT>/${project^}/" \
 		-e "s/<DATE>/$today/" "$script_dir/Templates/readme.txt" > README.md
 	edit_view_quit README.md
 	return "$?"
@@ -45,11 +45,11 @@ create_readme() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="4.0.26327"
+	local -r version="4.1.26349"
 	local project="$1"
-	[[ "$#" -eq 0 ]] && read -rp "Enter the project name: " project
+	(( $# == 0 )) && read -rp "Enter the project name: " project
 	if [[ -f README.md ]]; then
-		printf "README.md already exists.\n"
+		printf "%s README.md for %s already exists.\n" "$RED_ERROR" "${project^}" >&2
 		exit_code="$E_FILE_EXISTS"
 	else
 		create_readme
