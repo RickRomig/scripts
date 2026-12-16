@@ -2,13 +2,13 @@
 ###############################################################################
 # Script Name  : mount-sshfs
 # Description  : Mount or unmount a local SSHFS share.
-# Dependencies : sshfs
+# Dependencies : sshfs, fzf
 # Arguments    : None
 # Author       : Copyright (C) 2020 Richard B. Romig, LudditeGeek@Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 18 May 2020
 # Updated      : 15 Dec 2026
-# Version      : 7.0.26349
+# Version      : 7.1.26350
 # Comments     : Mount points are at ~/mnt/ (HOME directory)
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -45,6 +45,12 @@ help() {
 	- When unmounting the share, be sure you are not in the mount point.
 	_HELP_
 	exit 0
+}
+
+check_dependencies() {
+	local packages=( fzf sshfs )
+	check_packages "${packages[@]}"
+	return 0
 }
 
 cd_fail() {
@@ -160,10 +166,10 @@ select_share() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="7.0.26349"
+	local -r version="7.1.26350"
 	local -i exit_code=0
 	[[ "$1" == '-h' || "$1" == --help ]] && help 0
-	check_package sshfs
+	check_dependencies
 	printf "Mount or unmount an SSHFS share.\n"
 	select_share
 	exit_code="$?"
