@@ -115,10 +115,12 @@ apply_config() {
 	[[ -d "$terminator_cfg_d" ]] || mkdir -p "$terminator_cfg_d"
 	printf "Applying Terminator configuration...\n"
 	if is_debian; then
+		printf "Creating symlink to terminator config...\n"
 		[[ -f "$terminator_cfg_d/config" ]] && rm "$terminator_cfg_d/config"
 		[[ -d ~/gitea/configs ]] && ln -s ~/gitea/configs/terminator/config ~/.config/terminator/config
 		[[ -d ~/Downloads/configs ]] && ln -sv ~/Downloads/configs/terminator/config ~/.config/terminator/config
 	else
+		printf "Copying terminator config...\n"
 		cpv_base "$repository"/terminator/config "$terminator_cfg_d/"
 		sed -i '/login_shell/s/True/False/' "$terminator_cfg_d/config"
 	fi
