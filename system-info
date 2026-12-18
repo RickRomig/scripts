@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2022, Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 15 Jul 2022
-# Updated:     : 30 Oct 2026
-# Versin       : 7.5.26303
+# Updated:     : 18 Dec 2026
+# Versin       : 7.6.26352
 # Comments     : Should be run locally, not remotely. (DESKTOP_SESSION)
 #              : Will not get desktop session info in an SSH connection.
 # TODO (Rick)  :
@@ -213,7 +213,7 @@ ssd_hd_info() {
 		printf "%s\n" "$(sed 's/\/dev\///;s/:$//' < <(grep -w dev "$HD_DATA"))"
 		model="$(sed 's/^ *//g' < <(awk -F: '/Model/ {print $NF}' "$HD_DATA"))"
 		[[ "$model" ]] || continue
-		vendor="$(get_vendor "$model")"
+		vendor="$(get_vendor)"
 		printf "   %-15s%s\n" "Vendor:" "$vendor"
 		printf "   %-15s%s\n" "Model Number:" "$model"
 		printf "   %-15s%s\n" "Serial Number:" "$(sed 's/^ *//g' < <(awk -F: '/Serial N/ {print $NF}' "$HD_DATA"))"
@@ -237,7 +237,7 @@ nvme_info() {
 	for devline in "${nvme_data[@]}"; do
 		printf "%s\n" "$(awk -F'/' '{print $3}' <<< "$devline")"
 		model=$(awk '{print $4}' <<< "$devline")
-		printf "   %-15s%s\n" "Vendor:" "$(get_vendor "$model")"
+		printf "   %-15s%s\n" "Vendor:" "$(get_vendor)"
 		printf "   %-15s%s\n" "Model Number:" "$model"
 		printf "   %-15s%s\n" "Serial Number:" "$(awk '{print $3}' <<< "$devline")"
 		printf "   %-15s%s\n" "Capacity:" "$(awk '/dev/ {print $(NF-7),$(NF-6)}' <<< "$devline")"
@@ -248,7 +248,6 @@ nvme_info() {
 # shellcheck disable=SC2001 # See if you can use ${variable//search/replace} instead.
 # This would eliminate all whitespace in the string
 get_vendor() {
-	local -r model="${1^^}"
 	local id
 	local -r re="[[:space:]]+"
 	declare -rA vendor_list=(
@@ -268,7 +267,7 @@ get_vendor() {
 		[WD]="Western Digital"
 	)
 	model=$(sed 's/[[:space:]]*$//' <<< "$model")
-	[[ $model =~ $re ]] && model=$(cut -d' ' -f2 <<< "$model")
+	[[ $model =~ $re ]] && model=$(cut -d' ' -f2 <<< "${model^^}")
 	id=$(cut -c1-2 <<< "$model")
 	printf "%s" "${vendor_list[$id]}"
 	return 0
@@ -302,7 +301,7 @@ battery_info() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="7.5.26303"
+	local -r version="7.6.26352"
 	trap clean_up EXIT
 	sudo_login 2
 	check_dependencies
