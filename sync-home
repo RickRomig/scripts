@@ -7,8 +7,8 @@
 # Author       : Copyright © 2019 Richard B. Romig, LudditeGeek@Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 24 Sep 2019
-# Updated      : 29 Nov 2026
-# Version      : 8.2.26333
+# Updated      : 19 Dec 2026
+# Version      : 8.3.26353
 # Comments     : Creates a compressed tar archive of the folder's contents.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -33,8 +33,8 @@ source ~/bin/files/functionlib.bash || {
 
 remove_backup_files() {
 	printf "%sRemoving backup files...%s\n" "$lightyellow" "$normal"
-	if [[ $(wc -l < <(find "$homepage_dir" \( -name "*.bak" -o -regex '\./.*~$' \) -type f -print)) -gt 0 ]]; then
-		find "$homepage_dir" \( -name "*.bak" -o -regex '\./.*~$' \) -type f -delete
+	if (( $(wc -l < <(find "$homepage_dir" -name "*.bak" -type f -print)) > 0 )); then
+		find "$homepage_dir" -name "*.bak" -type f -print -delete
 	else
 		printf "No backup files found.\n"
 	fi
@@ -43,7 +43,7 @@ remove_backup_files() {
 
 remove_old_archives() {
 	printf "%sRemoving old archives...%s\n" "$lightyellow" "$normal"
-	if [[ $(wc -l < <(find "$archive_dir" -type f -mtime +90 -print)) -gt 0 ]]; then
+	if (( $(wc -l < <(find "$archive_dir" -type f -mtime +90 -print)) > 0 )); then
 		find "$archive_dir" -mtime +90 -print -delete
 	else
 		printf "No old archives found.\n"
@@ -88,7 +88,7 @@ process_repo() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="8.2.26333"
+	local -r version="8.3.26353"
 	local -i exit_code=0
 	local -r main_host="hp-800g2-sff"
 	local -r local_host="${HOSTNAME:-$(hostname)}"
