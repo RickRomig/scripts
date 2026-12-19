@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2017, Richard B. Romig, LudditeGeek@Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 07 Oct 2017  (Joe Collins' original script)
-# Updated      : 28 Nov 2026
-# Version      : 3.4.26332
+# Updated      : 19 Dec 2026
+# Version      : 3.5.26353
 # Comments     : Based on a script by Joe Collins.
 #              : LOCALNET and valid_ip() are declared in functionlib
 #              : X11 forwarding should be enabled in /etc/ssh/sshd_config
@@ -28,11 +28,14 @@
 ###############################################################################
 
 # shellcheck source=/home/rick/bin/files/functionlib.bash
-. ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
+. ~/bin/files/functionlib.bash || {
+	printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"
+	exit 1
+}
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="28 Nov 2026"
+	local -r updated="19 Dec 2026"
 	cat <<- _HELP_
 
 	${orange}$script${normal} $version ($updated)
@@ -41,8 +44,13 @@ help() {
 	${green}Usage:${normal} $script [last-octet [X]] [-h | --help]
 	${orange}Example:${normal} $script 15
 	${orange}Example:${normal} $script 11 X
+	${orange}Available options:${normal}
+	1 - 254		Last octet of the remote hose IP address.
+	X | x		Enable X11 forwarding
+	-h | --help	Show this help message and exit
+	NOTES:
 	First argument is the last octet of the remote server's IP address.
-	Second argment X|x enables X11 forwarding. Any other argument will connect via SSH without X11 forwarding.
+	Second argment X|x enables X11 forwarding. Any other argument will connect without X11 forwarding.
 	Assumes a /24 network.
 	_HELP_
 	exit "$errcode"
@@ -64,11 +72,11 @@ connect_ssh() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="3.4.26332"
-	local hostip="$1"
+	local -r version="3.5.26353"
+	[[ "$1" == "-h" || "$1" == "--help" ]] && help "$script" "$version" 0
+	local -ri hostip="$1"
 	local x_opt="${2:-z}"
 	x_opt="${x_opt::1}"
-	[[ "$1" == "-h" || "$1" == "--help" ]] && help "$script" "$version" 0
 	[[ "$hostip" ]] || read -rp "Enter last octet of remote server's IP address. " hostip
 	connect_ssh
 	over_line "$script $version"
