@@ -82,7 +82,7 @@ transfer() {
 	printf "%sChecking for %s...%s\n" "$green" "$hostip" "$normal"
 	if ping -c 3 "$LOCALNET.$hostip" >/dev/null 2>&1; then
 		printf "...Syncing to Machine %s\n" "$hostip"
-		syncscript "$hostip"
+		syncscript
 		printf "\n...Machine %s Synced!\n\n" "$hostip"
 	else
 		printf "\n...Skipping %s! Not on network.\n\n" "$hostip"
@@ -148,7 +148,7 @@ sync_one() {
 		return "$E_INVALID_HOST"
 	elif valid_ip "$hostip"; then
 		printf "Synchronizing bin and template directories with %s:\n\n" "$LOCALNET.$hostip"
-		transfer "$hostip"
+		transfer
 		return "$?"
 	else
 		help "$script" "$version" "$?"
@@ -166,7 +166,7 @@ sync_some() {
 					printf "%s %s is a restricted address. Access denied.\n" "$RED_WARNING" "$LOCALNET.$hostip"
 					code="$E_INVALID_HOST" ;;
 				* )
-					transfer "$hostip"
+					transfer
 					code="$?"
 			esac
 		else
@@ -182,7 +182,7 @@ sync_all() {
 	local -i octets=(11 12 13 14 15 16 17 18 19 20 21 22 23 24 25)
 	printf "Sychronizing directories with all systems with static IP addresses on the local network.\n"
 	for hostip in "${octets[@]}"; do
-		transfer "$hostip"
+		transfer
 	done
 	return "$?"
 }
