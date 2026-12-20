@@ -7,8 +7,8 @@
 # Author       : Copyright © 2025 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail | rick.romig@mymetronet.net
 # Created      : 09 Aug 2025
-# Last updated : 30 Oct 2026
-# Version      ; 4.8.26303
+# Last updated : 20 Dec 2026
+# Version      ; 4.9.26354
 # Comments     : To be used on existing installations
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -28,10 +28,8 @@
 . ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
 
 help() {
-	local -r script="$1"
-	local -r version="$2"
-	local -ri errcode="${3:-1}"
-	local -r updated="25 Oct 2026"
+	local -ri errcode="${1:-1}"
+	local -r updated="20 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
 	Create symbolic links from configs and scripts repos and add tweaks to system settings.
@@ -53,7 +51,6 @@ help() {
 
 # Create symbolic links to dotfiles in the home directory
 link_dot_files() {
-	local -r old_configs="$1"
 	[[ -d "$old_configs" ]] || mkdir -p "$old_configs"
 	local dot_file
 	local -ra dot_files=(
@@ -79,9 +76,8 @@ link_dot_files() {
 
 # Link configuration files to directories in ~/.config
 link_config_files() {
-	local -r old_configs="$1"
 	local cfg_file
-	old_configs="$1"
+	# old_configs="$1"
 	[[ -d "$old_configs" ]] || mkdir -p "$old_configs"
 	local cfg_file
 	local -ra cfg_files=(
@@ -139,7 +135,6 @@ set_reserved_space() {
 }
 
 set_swappiness() {
-	local -r repo_dir="$1"
 	if grep -q 'vm.swappiness' /etc/sysctl.conf 2>/dev/null || [[ -f /etc/sysctl.d/90-swappiness.conf ]]; then
 		printf "Swappiness has already been set.\n"
 		return 0
@@ -150,7 +145,6 @@ set_swappiness() {
 }
 
 set_sleep() {
-	local -r repo_dir="$1"
 	if [[ -f /etc/systemd/sleep.conf.d/99-sleep.conf ]]; then
 		printf "Sleep settings already set.\n"
 		return 0
@@ -162,7 +156,6 @@ set_sleep() {
 }
 
 no_snaps() {
-	local -r repo_dir="$1"
 	if [[ -f /etc/apt/preferences.d/nosnap.pref ]]; then
 		printf "Snap packages have already been disabled.\n"
 		retunn 0
@@ -174,7 +167,6 @@ no_snaps() {
 
 # Add tweaks to /etc/sudoers.d directory
 sudoers_tweaks() {
-	local -r repo_dir="$1"
 	printf "\e[93mApplying password feeback...\e[0m\n"
 	if [[ -f /etc/sudoers.d/0pwfeedback ]]; then
 		printf "Sudo password feedback is already enabled with 0pwfeedback\n"
@@ -206,7 +198,7 @@ link_script_dir() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="4.8.26303"
+	local -r version="4.9.26354"
 	local -i exit_code=0
 	local opt OPTIND OPTARG
 	local old_configs=~/.old-configs
@@ -217,24 +209,24 @@ main() {
 	local -r optstr=":cdhnprstw"
 	while getopts "$optstr" opt; do
 		case "$opt" in
-			c ) link_config_files "$old_configs" ;;
-			d ) link_dot_files "$old_configs" ;;
-			h ) help "$script" "$version" 0 ;;
-			n ) no_snaps "$repo_dir" ;;
-			p ) set_sleep "$repo_dir" ;;
+			c ) link_config_files ;;
+			d ) link_dot_files ;;
+			h ) help 0 ;;
+			n ) no_snaps ;;
+			p ) set_sleep ;;
 			r ) set_reserved_space ;;
 			s ) link_script_dir ;;
-			t ) sudoers_tweaks "$repo_dir" ;;
-			w ) set_swappiness "$repo_dir" ;;
+			t ) sudoers_tweaks ;;
+			w ) set_swappiness ;;
 			? ) printf "%s Invalid option -%s\n" "$RED_ERROR" "$OPTARG" >&2
-				help "$script" "$version" "$E_INVALID_ARG"
+				help "$E_INVALID_ARG"
 		esac
 		exit_code="$?"
 		noOpt=0
 	done
 	if (( noOpt == 1 )); then
 		printf "%s No argument passed.\n" "$RED_ERROR" >&2
-		help "$script" "$version" "$E_MISSING_ARG"
+		help "$E_MISSING_ARG"
 	fi
 	shift "$(( OPTIND - 1 ))"
 	over_line "$script $version"
