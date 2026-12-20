@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2023, Richard Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 12 Mar 2023
-# Updated      : 30 Oct 2026
-# Version      : 4.13.26253
+# Updated      : 19 Dec 2026
+# Version      : 4.14.26353
 # Comments     :
 # TODO (rick)  :
 # License      : GNU General Public License, version 2.0
@@ -113,8 +113,6 @@ syncscript() {
 }
 
 sync_to_laptop() {
-	local -r main_host="$1"
-	local -r laptop_host="$2"
 	local -ri lap_ip="22"
 	local -ri wifi_ip="153"
 	local -i code=0
@@ -136,8 +134,6 @@ sync_to_laptop() {
 }
 
 sync_to_main() {
-	local -r main_host="$1"
-	local -r laptop_host="$2"
 	local -ri main_ip="10"
 	local -i code=0
 	if ping -c 3 "$LOCALNET.$main_ip" >/dev/null 2>&1; then
@@ -160,10 +156,10 @@ check_host() {
 	local -i code=0
 	printf "Synchronizes files between %s and %s.\n" "$main_host" "$laptop_host"
 	if [[ "$local_host" == "$main_host" ]]; then
-		sync_to_laptop "$main_host" "$laptop_host"
+		sync_to_laptop
 		code="$?"
 	elif [[ "$local_host" == "$laptop_host" ]]; then
-		sync_to_main "$main_host" "$laptop_host"
+		sync_to_main
 		code="$?"
 	else
 		printf "%s Invalid client. Script must be run from either %s or %s.\n" "$RED_ERROR" "$main_host" "$laptop_host"
@@ -174,9 +170,9 @@ check_host() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="4.13.26303"
+	local -r version="4.14.26353"
 	local -i exit_code=0
-	box "$script $version" "-"
+	box "$script $version" "*"
 	check_host
 	exit_code="$?"
 	over_line "$script $version"
