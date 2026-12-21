@@ -7,8 +7,8 @@
 # Author       : Copyright © 2025 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail | rick.romig@mymetronet.net
 # Created      : 09 Aug 2025
-# Last updated : 20 Dec 2026
-# Version      ; 4.9.26354
+# Last updated : 21 Dec 2026
+# Version      ; 4.10.26355
 # Comments     : To be used on existing installations
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -127,7 +127,7 @@ set_reserved_space() {
 	blk_cnt=$(awk '/Block count/ {print $NF}' < <(sudo /usr/sbin/tune2fs -l "$root_part"))
 	res_pct="$(bc <<< "${rbc} * 100 / ${blk_cnt}")"
 	printf "\e[93mSetting reserved space on root, home, data partitions...\e[0m\n"
-	[[ "$res_pct" -ne 5 ]] && sudo /usr/sbin/tune2fs -m 5 "$root_part"
+	(( res_pct != 5 )) && sudo /usr/sbin/tune2fs -m 5 "$root_part"
 	[[ "$home_part" ]] && sudo /usr/sbin/tune2fs -m 0 "$home_part"
 	[[ "$data_part" ]] && sudo /usr/sbin/tune2fs -m 0 "$data_part"
 	printf "Partition reserved space set.\n"
@@ -198,7 +198,7 @@ link_script_dir() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="4.9.26354"
+	local -r version="4.10.26355"
 	local -i exit_code=0
 	local opt OPTIND OPTARG
 	local old_configs=~/.old-configs
