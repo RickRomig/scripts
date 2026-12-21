@@ -7,13 +7,13 @@
 # Author       : Copyright (C) 2022, Richard B. Romig, LudditeGeek@Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Crated       : 09 Apr 2022
-# Updated      : 30 Nov 2026
-# Version      : 14.1.26334
+# Updated      : 21 Dec 2026
+# Version      : 14.2.26355
 # Comments     : Each ISO image must have its own checksum file.
 #              : Checksum file must be one line only for the ISO image being checked.
 #              : Checksum files must have one of the following extensions:
 #              : .md5, sha1, .sha256, or .sha512
-# TODO (Rick)  : dynamic variable scope for remainder of script
+# TODO (Rick)  : dynamic variable scope for select & verification functions
 # License      : GNU General Public License, version 2.0
 # License URL  : https://github.com/RickRomig/scripts/blob/main/LICENSE
 ################################################################################
@@ -49,7 +49,7 @@ SPIN_PID=
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="30 Nov 2026"
+	local -r updated="21 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Updated: $updated
 	Verifies SHA1/SHA256/SHA512/MD5 checksums for ISO files.
@@ -66,17 +66,17 @@ help() {
 }
 
 select_directory() {
-	local -r iso_dir="$1"
+	local -r distro_dir="$1"
 	local dist_d selected_dir
-	local iso_dirs=()
-	for dist_d in $iso_dir; do
-		if [[ -L "$iso_dir" ]]; then
-			iso_dirs+=("$(sort -d < <(find -L "$dist_d" -maxdepth 2 -type d -print))")
+	local distro_dirs=()
+	for dist_d in $distro_dir; do
+		if [[ -L "$distro_dir" ]]; then
+			distro_dirs+=("$(sort -d < <(find -L "$dist_d" -maxdepth 2 -type d -print))")
 		else
-			iso_dirs+=("$(sort -d < <(find "$dist_d" -maxdepth 2 -type d -print))")
+			distro_dirs+=("$(sort -d < <(find "$dist_d" -maxdepth 2 -type d -print))")
 		fi
 	done
-	selected_dir=$($FMENU "Select distribution directory: " < <(printf "%s\n" "${iso_dirs[@]}"))
+	selected_dir=$($FMENU "Select distribution directory: " < <(printf "%s\n" "${distro_dirs[@]}"))
 	printf "%s" "$selected_dir"
 	return 0
 }
@@ -129,8 +129,7 @@ verify_checksums() {
 }
 
 status_msg() {
-	local -ri status="${1:-0}"
-	if [[ "$status" -eq 0 ]]; then
+	if (( status == 0 )); then
 		printf "%sThe checksums match.%s\n" "$green" "$normal"
 		return 0
 	else
@@ -141,14 +140,13 @@ status_msg() {
 }
 
 check_checksum() {
-	local -r file="$1"
 	local lines
-	lines=$(wc -l < "$file")
-	[[ "$lines" -eq 1 ]] && return "$TRUE" || return "$FALSE"
+	lines=$(wc -l < "$distro_dir/$checksum")
+	(( lines == 1 )) && return "$TRUE" || return "$FALSE"
 }
 
 check_extension() {
-	local -r chksum_ext="${1##*.}"
+	local  chksum_ext="${checksum##*.}"
 	case "$chksum_ext" in
 		md5|sha1|sha256|sha512 ) return "$TRUE" ;;
 		* ) return "$FALSE"
@@ -156,7 +154,7 @@ check_extension() {
 }
 
 verify_iso_checksum() {
-	local checksum isofile iso_dir
+	local checksum isofile distro_dir
 	local -r isoDir=~/Downloads/ISO
 
 	if [[ ! -d "$isoDir" ]]; then
@@ -165,21 +163,21 @@ verify_iso_checksum() {
 	fi
 
 	# Select ISO directory
-	iso_dir=$(select_directory "$isoDir")
-	if [[ ! "$iso_dir" ]]; then
+	distro_dir=$(select_directory "$isoDir")
+	if [[ ! "$distro_dir" ]]; then
 		printf "%s No ISO directory selected.\n" "$RED_ERROR" >&2
 		return "$E_MISSING_ARG"
 	fi
 
 	# Select ISO image file from selected ISO directory
-	isofile=$(select_iso "$iso_dir")
+	isofile=$(select_iso "$distro_dir")
 	if [[ ! "$isofile" ]]; then
 		printf "%s No ISO file selected.\n" "$RED_ERROR" >&2
 		return "$E_MISSING_ARG"
 	fi
 
 	# Select checksum file from selected ISO directory
-	checksum=$(select_checksum "$iso_dir")
+	checksum=$(select_checksum "$distro_dir")
 	if [[ ! "$checksum" ]]; then
 		printf "%s No checksum file selected.\n" "$RED_ERROR" >&2
 		return "$E_MISSING_ARG"
@@ -187,31 +185,31 @@ verify_iso_checksum() {
 
 	# Dipslay selected information...
 	printf "Verifies SHA1/SHA256/SHA512/MD5 checksums for ISO files.\n"
-	printf "\n%-18s %s\n" "Selected Distro:" "${iso_dir##*/}"
+	printf "\n%-18s %s\n" "Selected Distro:" "${distro_dir##*/}"
 	printf "%-18s %s\n" "Selected ISO:" "$isofile"
 	printf "%-18s %s\n\n" "Selected Checksum:" "$checksum"
 
 	# Check if checksum file extension is correct and checksum is a single line
-	if ! check_extension "$checksum"; then
+	if ! check_extension; then
 		printf "%s Invalid checksum extension.\n""$RED_ERROR" >&2
 		printf "Extension must be one of the following: .md5 .sha1 .sha256 .sha512\n" >&2
 		return "$E_INVALID_ARG"
 	fi
-	if ! check_checksum "$iso_dir/$checksum"; then
+	if ! check_checksum "$distro_dir/$checksum"; then
 		printf "%s Too many lines in checksum file.\n" "$RED_ERROR" >&2
 		printf "Reduce the file to a single line corresponding to the selected ISO.\n" >&2
 		return "$E_FILE_ERROR"
 	fi
+
 	# Check ISO and checksum files...
-	verify_checksums "$iso_dir/$isofile" "$iso_dir/$checksum"
+	verify_checksums "$distro_dir/$isofile" "$distro_dir/$checksum"
 	local -i status="$?"
-	status_msg "$status"
-	return "$?"
+	status_msg
 }
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="14.1.26334"
+	local -r version="14.2.26355"
 	local -i exit_code=0
 	[[ "$1" == "-h" || "$1" == "--help" ]] && help 0
 	check_package fzf
