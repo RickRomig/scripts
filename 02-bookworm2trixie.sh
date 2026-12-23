@@ -7,8 +7,8 @@
 # Author       : Copyright © 2025 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 06 Jun 2025
-# Updated      : 06 Sep 2026
-# Version      : 1.10.26249
+# Updated      : 23 Dec 2026
+# Version      : 2.0.26357
 # Comments     : This scripts updates sources.list & backports.list.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -25,26 +25,31 @@
 ###############################################################################
 
 # shellcheck source=/home/rick/bin/files/functionlib.bash
-source ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
-
-check_file1() {
-	[[ -f "$HOME/01-upgrade" ]] && return "$TRUE" || return "$FALSE"
-}
-
-check_file2() {
-	[[ -f "$HOME/02-sources" ]] && return "$TRUE" || return "$FALSE"
-}
-
-check_codename() {
-	[[ "$(lsb_release --codename --short 2>/dev/null)" == "bookworm" ]] && return "$TRUE" || return "$FALSE"
+source ~/bin/files/functionlib.bash || {
+	printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"
+	exit 1
 }
 
 version_info() {
 	printf "%sVersion information%s:\n" "$orange" "$normal"
 	lsb_release --all 2>/dev/null
 	printf "%-16s%s\n" "Version:" "$(< /etc/debian_version)"
-	check_codename || die "Only upgrade from Debian 12 Bookworm is supported." "$E_UNSUPPORTED"
+	[[ "$(lsb_release -cs 2>/dev/null)" != "bookworm" ]] && return "$E_UNSUPPORTED"
 	return 0
+}
+
+# If update file does not exist or sources file exists, return 0
+check_flag_files() {
+	local -i flag=1
+	if [[ ! -f "$HOME/01-update" ]]; then
+		printf "Bookworm packages have not been updated.\n" >&2
+		flag=0
+	fi
+	if [[ -f "$HOME/02-sources" ]]; then
+		printf "The apt sources files have already been updated.\n" >&2
+		flag=0
+	fi
+	return "$flag"
 }
 
 sources_list() {
@@ -91,19 +96,24 @@ upgrade_debian() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="1.10.26249"
-	local -r updated="06 Sep 2026"
+	local -r version="2.0.26357"
+	local -r updated="23 Dec 2026"
+	local -i exit_code=0
 	check_package apt-transport-https
-	version_info
-	check_file1 || die "01-bookworm2trixie.sh must be run first." "$E_FILENOTFOUND"
-	check_file2 && die "This script has already been run." "$E_FILE_EXISTS"
+	if ! version_info; then
+		printf "Only upgrade from Debian 12 Bookworm is supported.\n"
+		exit_code="$E_UNSUPPORTED"
+	elif check_flag_files; then
+		exit_code="$E_NOT_DETECTED"
+	else
 	sources_list
 	backports_list
 	upgrade_debian
 	printf "Reboot and run 03-bookworm2trixie.sh\n"
 	touch "$HOME/02-sources"
+	fi
 	over_line "$script $version ($updated)"
-	exit
+	exit "$exit_code"
 }
 
 main "$@"
