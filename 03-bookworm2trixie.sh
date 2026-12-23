@@ -7,8 +7,8 @@
 # Author       : Copyright © 2024 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 06 Jun 2025
-# Updated      : 06 Sep 2026
-# Version      : 1.9.26249
+# Updated      : 23 Dec 2026
+# Version      : 2.0.26357
 # Comments     : Cleanup after upgrade to Debian 13.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -25,25 +25,30 @@
 ###############################################################################
 
 # shellcheck source=/home/rick/bin/files/functionlib.bash
-source ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
-
-check_file1() {
-	[[ -f "$HOME/01-upgrade" ]] && return "$TRUE" || return "$FALSE"
-}
-
-check_file2() {
-	[[ -f "$HOME/02-sources" ]] && return "$TRUE" || return "$FALSE"
-}
-
-check_codename() {
-	[[ "$(lsb_release --codename --short 2>/dev/null)" == "trixie" ]] && return "$TRUE" || return "$FALSE"
+source ~/bin/files/functionlib.bash || {
+	printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"
+	exit 1
 }
 
 version_info() {
-	printf "Version information:\n"
+	printf "%sVersion information%s:\n" "$orange" "$normal"
 	lsb_release --all 2>/dev/null
 	printf "%-16s%s\n" "Version:" "$(< /etc/debian_version)"
-	return 0
+	[[ "$(lsb_release -cs 2>/dev/null)" == "trixie" ]] && return 0 || return 1
+}
+
+#  if niether file exists, return 0
+check_flag_files() {
+	local -i flag=1
+	if [[ ! -f "$HOME/01-update" ]]; then
+		printf "Bookworm packages have not been updated.\n" >&2
+		flag=0
+	fi
+	if [[ ! -f "$HOME/02-sources" ]]; then
+		printf "The apt sources files have not been updated.\n" >&2
+		flag=0
+	fi
+	return "$flag"
 }
 
 clean_up() {
@@ -67,14 +72,13 @@ modernize_sources() {
 
 main() {
 	local script="${0##*/}"
-	local version="1.9.26249"
-	local updated="06 Sep 2026"
+	local version="2.0.26357"
+	local updated="23 Dec 2026"
 	local exit_code=0
-	version_info
-	check_file1 || die "01-bookworm2trixie.sh and 02-bookworm2trixie.sh must be run first." "$E_FILENOTFOUND"
-	check_file2 || die "02-bookworm2trixie.sh hasn't been run." "$E_FILENOTFOUND"
-	if check_codename; then
-		printf "%sDebian in-place upgrade was successful!%s\n" "$orange" "$normal"
+	if check_flag_files; then
+		exit_code="$E_NOT_DETECTED"
+	elif version_info; then
+		printf "%sDebian 12 in-place upgrade was successful!%s\n" "$orange" "$normal"
 		clean_up
 		modernize_sources
 	else
