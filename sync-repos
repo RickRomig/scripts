@@ -7,8 +7,8 @@
 # Author       : Copyright © 2025 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail | rick.romig@mymetronet.net
 # Created      : 10 Aug 2025
-# Updated      : 29 Nov 2026
-# Version      : 3.9.26333
+# Updated      : 23 Dec 2026
+# Version      : 3.10.26357
 # Comments     :
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -112,15 +112,16 @@ sync_script() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="3.9.26333"
+	local -r version="3.10.26357"
 	local -i exit_code=0
 	local -r local_host="${HOSTNAME:-$(hostname)}"
 	local opt OPTARG OPTIND
 	local -i noOpt="1"
 	local -r optstr=":ghlm"
+	box "$script $version" "*"
 	valid_host "$local_host" || {
 		printf "%s Invalid host: %s\n" "$RED_ERROR" "$local_host" >&2
-		help "$E_INVALID_ARG"
+		help "$E_INVALID_HOST"
 	}
 	check_package rsync
 	while getopts "$optstr" opt; do
