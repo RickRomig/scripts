@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2020, Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.com
 # Crated       : 30 Jul 2020
-# Updated      : 26 Oct 2026
-# Version      : 6.0.26299
+# Updated      : 25 Dec 2026
+# Version      : 6.1.26299
 # Comments     : Obtains battery data from upower utility.
 #              : Battery data stored in TMP_FILE global variable.
 # TODO (Rick)  :
@@ -26,7 +26,10 @@
 ###############################################################################
 
 # shellcheck source=/home/rick/bin/files/functionlib.bash
-source ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
+source ~/bin/files/functionlib.bash || {
+	printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"
+	exit 1
+}
 
 battery_status() {
 	printf "\n%sBattery charge:%s\n" "$orange" "$normal"
@@ -44,7 +47,7 @@ warning_level() {
 	local energy_design energy_actual
 	energy_design=$(awk '/energy-full-design:/ {printf "%i", $2}' "$TMP_FILE")
 	energy_actual=$(awk '/energy-full:/ {printf "%i", $2}' "$TMP_FILE")
-	if [[ "$energy_actual" -eq 0 || "$energy_design" -eq 0 ]]; then
+	if (( energy_actual == 0 || energy_design == 0 )) ; then
 		echo "0"
 	else
 		awk '/capacity/ {printf "%i", $2}' "$TMP_FILE"
@@ -55,13 +58,13 @@ warning_level() {
 battery_condition() {
 	local warn warn_level
 	warn_level="$(warning_level)"
-	if [[ "$warn_level" -le "0" ]]; then
+	if (( warn_level == 0 )); then
 		warn="\U1F4A9"
 		printf "%4s%sReplace the battery!%s  %s\n" " " "$red" "$normal" "$warn"
-	elif [[ "$warn_level" -le "35" ]]; then
+	elif (( warn_level <= 35 )); then
 		warn="\U1F622"
 		printf "%4s%sThe battery should be replaced.%s  %s\n" " " "$red" "$normal" "$warn"
-	elif [[ "$warn_level" -le "65" ]]; then
+	elif (( warn_level <= 65 )); then
 		warn="\U26A0\UFE0F"
 		printf "%4s%sThe battery is getting weak.%s  %s\n" " " "$orange" "$normal" "$warn"
 	else
@@ -72,13 +75,13 @@ battery_condition() {
 
 battery_specs() {
 	local battery_serial battery_tech
-	battery_serial=$(awk '{$1=$1}1' <(awk -F: '/serial/ {print $NF}' "$TMP_FILE"))
+	battery_serial=$(awk '{$1=$1}1' < <(awk -F: '/serial/ {print $NF}' "$TMP_FILE"))
 	[[ -z "$battery_serial" ]] && battery_serial="Not specified"
-	battery_tech=$(awk '{$1=$1}1' <(awk -F: '/technology/ {print $NF}' "$TMP_FILE"))
+	battery_tech=$(awk '{$1=$1}1' < <(awk -F: '/technology/ {print $NF}' "$TMP_FILE"))
 	[[ -z "$battery_tech" ]] && battery_tech="Not specified"
 	printf "\n%sBattery Data:%s\n" "$orange" "$normal"
-	printf "%4sManufacturer:  %s\n" " " "$(awk '{$1=$1}1' <(awk -F: '/vendor/ {print $NF}' "$TMP_FILE"))"
-	printf "%4sModel name:    %s\n" " " "$(awk '{$1=$1}1' <(awk -F: '/model/ {print $NF}' "$TMP_FILE"))"
+	printf "%4sManufacturer:  %s\n" " " "$(awk '{$1=$1}1' < <(awk -F: '/vendor/ {print $NF}' "$TMP_FILE"))"
+	printf "%4sModel name:    %s\n" " " "$(awk '{$1=$1}1' < <(awk -F: '/model/ {print $NF}' "$TMP_FILE"))"
 	printf "%4sSerial number: %s\n" " " "$battery_serial"
 	printf "%4sTechnology:    %s\n" " " "$battery_tech"
 	return 0
@@ -89,7 +92,7 @@ ac_status() {
 	status=$(awk '/online:/ {print $NF}' < <(/usr/bin/upower -i "$(grep 'AC' < <(/usr/bin/upower -e))"))
 	printf "\n%sAC Power:%s\n" "$orange" "$normal"
 	printf "%4sLaptop is" " "
-	[[ "$status" = "no" ]] && printf " not "
+	[[ "$status" == "no" ]] && printf " not "
 	printf "plugged in to AC power.\n"
 	return 0
 }
@@ -97,7 +100,7 @@ ac_status() {
 hidpp_battery() {
 	local hidpp_data
 	printf "\n%sHID++ Battery:%s\n" "$orange" "$normal"
-	if grep -q hidpp <(/usr/bin/upower -e); then
+	if grep -q hidpp < <(/usr/bin/upower -e); then
 	    hidpp_data=$(/usr/bin/upower -i "$(grep hidpp < <(/usr/bin/upower -e))")
 		printf "%4sDevice: %s\n" " " "$(awk '/native-path/ {print $NF}' <<< "$hidpp_data")"
 		printf "%4s%s:   " " " "$(awk '/model/ {print $NF}' <<< "$hidpp_data")"
@@ -133,7 +136,7 @@ battery_check() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="6.0.26299"
+	local -r version="6.1.26299"
 	local -i exit_code=0
 	clear
 	check_package upower
