@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2018, Richard Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Crated       : 08 Dec 2018
-# Updated      : 09 Dec 2026
-# Version      : 12.10.26343
+# Updated      : 26 Dec 2026
+# Version      : 12.11.26360
 # Comments     : For Debian/Ubuntu-based Linux distributions
 #              : apt-get is better suited than apt for use in scripts.
 #              : Lists available updates. Updates can be deferred.
@@ -34,7 +34,7 @@ source ~/bin/files/functionlib.bash || {
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="09 Dec 2026"
+	local -r updated="26 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
 	Performs a system update using either Apt-get or Nala.
@@ -215,15 +215,10 @@ apt_update() {
 nala_update() {
 	sudo_login 1
 	printf "%sChecking for updates...%s\n" "$orange" "$normal"
-	sudo nala upgrade
-	if default_no "Run autoremove/autopurge?"; then
-		printf "\n%sRemoving orphaned packages...%s\n" "$orange" "$normal"
-		sudo nala autoremove
-		printf "\n%sPurging obsolete configuration files..%s\n" "$orange" "$normal"
-		sudo nala autopurge --config  # purge configuration files
-	else
-		printf "Autoremove and autopurge deferred.\n"
-	fi
+	sudo nala full-upgrade
+	sudo nala clean
+	sudo nala autoremove
+	sudo nala autopurge --config
 	printf "\n"
 	return 0
 }
@@ -268,7 +263,7 @@ other_checks() {
 main() {
 	SECONDS=0
 	local -r script="${0##*/}"
-	local -r version="12.10.26343"
+	local -r version="12.11.26360"
 	local -i exit_code=0
 	local -i noOpt=1
 	local -r optstr=":ahn"
@@ -286,7 +281,7 @@ main() {
 				if installed nala; then
 					nala_update
 				else
-					create_tmp "file"
+					# create_tmp "file"
 					printf "Nala is not installed. Reverting to apt-get ...\n"
 					apt_update
 				fi
