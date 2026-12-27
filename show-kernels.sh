@@ -3,12 +3,12 @@
 # Script Name  : show-kernels.sh
 # Description  : Displays currently installed Linux kernels and headers
 # Dependencies : none
-# Arguments    : See help() function for available options.
+# Arguments    : none
 # Author       : Copyright © 2026, Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail | rick.romig@mymetronet.net
 # Created      : 19 Feb 2026
-# Updated      : 30 Oct 2026
-# Version      : 1.5.26303
+# Updated      : 26 Dec 2026
+# Version      : 1.6.26360
 # Comments     :
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -25,14 +25,20 @@
 ###############################################################################
 
 # shellcheck source=/home/rick/bin/files/functionlib.bash
-. ~/bin/files/functionlib.bash || { printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"; exit 1; }
+. ~/bin/files/functionlib.bash || {
+	printf "\e[91mERROR:\e[0m Unable to source functionlib.bash\n"
+	exit 1
+}
 
 show_linux_headers() {
 	local header_list
 	header_list=$(awk '/^ii/ && /-headers-/ {print $2}' < <(dpkg --list) | grep -v 'tools' | sort -r)
 	printf "\n%sCurrently installed Linux headers:%s\n" "$green" "$normal"
-	[[ "$header_list" ]] || { printf "No Linux headers installed.\n"; return 0; }
-	printf "%s\n" "$header_list"
+	if [[ "$header_list" ]]; then
+		printf "%s\n" "$header_list"
+	else
+		printf "No Linux headers installed.\n"
+	fi
 	return 0
 }
 
@@ -45,7 +51,7 @@ show_linux_images() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="1.5.26303"
+	local -r version="1.6.26360"
 	show_linux_images
 	show_linux_headers
 	over_line "$script $version"
