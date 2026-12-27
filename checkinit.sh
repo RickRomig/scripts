@@ -7,9 +7,9 @@
 # Author       : Copyright (C) 2022, Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 07 Sep 2022
-# Updated      : 08 Dec 2026
-# Version      : 3.0.26342
-# Comments     :
+# Updated      : 27 Dec 2026
+# Version      : 3.1.26361
+# Comments     : Checks for OpenRC, Runit, and SystemD, SysV
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
 # License URL  : https://github.com/RickRomig/scripts/blob/main/LICENSE
@@ -27,14 +27,14 @@
 get_init() {
 	local init_sys
 	if [[ -f /sbin/openrc ]]; then
-		echo "OpenRC"
+		printf "OpenRC\n"
 	else
-		init_sys=$(cat /proc/1/comm)
+		init_sys=$(< /proc/1/comm)
 		case "$init_sys" in
-			systemd ) echo "SystemD" ;;
-			init ) echo "SysV" ;;
-			runit ) echo "Runit" ;;
-			* ) echo "Undetermined"
+			init ) printf "SysV\n" ;;
+			runit ) printf "Runit\n" ;;
+			systemd ) printf "SystemD\n" ;;
+			* ) printf "Undetermined\n"
 		esac
 	fi
 	return 0
@@ -42,7 +42,7 @@ get_init() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="3.0.26342"
+	local -r version="3.1.26361"
 	printf "Init System: %s\n" "$(get_init)"
 	printf "(%s %s)\n" "$script" "$version"
 	exit
