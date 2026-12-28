@@ -2,13 +2,13 @@
 ##########################################################################
 # Script Name  : ren-space
 # Description  : replaces spaces with underscores, periods, or hyphens in filenames in the current directory
-# Dependencies : None
+# Dependencies : rename
 # Arguments    : See help() function for available options.
 # Author       : Copyright © 2025 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail | rick.romig@mymetronet.net
 # Created      : 08 Mar 2025
-# Updated      : 26 Nov 2026
-# Version      : 3.6.26330
+# Updated      : 28 Dec 2026
+# Version      : 3.7.26362
 # Comment      :
 # License      : GNU General Public License, version 2.0
 # License URL  : https://github.com/RickRomig/scripts/blob/main/LICENSE
@@ -28,7 +28,7 @@
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="30 Oct 2026"
+	local -r updated="28 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
 	renames filenames containing spaces, replacing spaces with - or . or _
@@ -39,6 +39,7 @@ help() {
 	-h	Show this help message and exit
 	-p	Replace spaces with periods/dots
 	-u	Replace spaces with underscores
+	-x	Remove spaces, replace with nothing
 	_HELP_
 	exit "$errcode"
 }
@@ -50,6 +51,7 @@ replace_spaces() {
 			"-" ) rename -v 's/ /-/g' ./* ;;
 			"." ) rename -v 's/ /./g' ./* ;;
 			"_" ) rename -v 's/ /_/g' ./* ;;
+			"x" ) rename -v 's/ //g' ./* ;;
 			* )	# Should never occur.
 		esac
 	else
@@ -60,16 +62,18 @@ replace_spaces() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="3.6.26330"
+	local -r version="3.7.26362"
 	local -i noOpt=1
 	local -r optstr=":dhpu"
 	local opt OPTARG OPTIND
+	check_package rename
 	while getopts "$optstr" opt; do
 		case "$opt" in
 			d ) replace_spaces "-" ;;
 			h ) help 0 ;;
 			p ) replace_spaces "." ;;
 			u ) replace_spaces "_" ;;
+			x ) replace_spaces "x" ;;
 			? ) printf "%s Invalid option -%s\n" "$RED_ERROR" "$OPTARG" >&2
 				help  "$E_INVALID_ARG"
 		esac
