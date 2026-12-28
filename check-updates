@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2018, Richard Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Crated       : 08 Dec 2018
-# Updated      : 26 Dec 2026
-# Version      : 12.11.26360
+# Updated      : 28 Dec 2026
+# Version      : 12.12.26362
 # Comments     : For Debian/Ubuntu-based Linux distributions
 #              : apt-get is better suited than apt for use in scripts.
 #              : Lists available updates. Updates can be deferred.
@@ -34,7 +34,7 @@ source ~/bin/files/functionlib.bash || {
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="26 Dec 2026"
+	local -r updated="28 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
 	Performs a system update using either Apt-get or Nala.
@@ -44,7 +44,7 @@ help() {
 	-a  Perform a system upgrade using apt-get
 	-h  Show this help message and exit
 	-n  Perform a system upgrade using nala
-	${orange}Notes${normal} If nala is not installed, -n defers to using apt-get
+	${orange}Note:${normal} If nala is not installed, -n defers to using apt-get
 	_HELP_
 	exit "$errcode"
 }
@@ -197,7 +197,6 @@ apt_menu() {
 
 apt_update() {
 	local -i num_updates
-	sudo_login 1
 	printf "%sChecking for updates...%s\n" "$orange" "$normal"
 	update_apt_cache
 	apt-get dist-upgrade -s > "$TMP_FILE"
@@ -213,7 +212,6 @@ apt_update() {
 }
 
 nala_update() {
-	sudo_login 1
 	printf "%sChecking for updates...%s\n" "$orange" "$normal"
 	sudo nala full-upgrade
 	sudo nala clean
@@ -263,25 +261,27 @@ other_checks() {
 main() {
 	SECONDS=0
 	local -r script="${0##*/}"
-	local -r version="12.11.26360"
+	local -r version="12.12.26362"
 	local -i exit_code=0
 	local -i noOpt=1
 	local -r optstr=":ahn"
 	local opt OPTARG OPTIND
 	while getopts "$optstr" opt; do
 		case "$opt" in
-			a ) create_tmp "file"
+			a ) sudo_login 1
+				create_tmp "file"
 				show_header
 				check_disk_space
 				apt_update
 				other_checks ;;
 			h ) help 0 ;;
-			n ) show_header
+			n ) sudo_login 1
+				show_header
 				check_disk_space
 				if installed nala; then
 					nala_update
 				else
-					# create_tmp "file"
+					create_tmp "file"
 					printf "Nala is not installed. Reverting to apt-get ...\n"
 					apt_update
 				fi
