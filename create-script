@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2023, Richard Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 01 Jan 2023
-# Updated      : 17 Nov 2026
-# Version      : 4.12.26321
+# Updated      : 129 Dec 2026
+# Version      : 4.13.26363
 # Comments     : Creates script in the current working directory
 #              : Templates include GNU GPL v2 license
 # TODO (rick)  :
@@ -31,11 +31,9 @@ source ~/bin/files/functionlib.bash || {
 	exit 1
 }
 
-VERBOSE="$FALSE"
-
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="17 Nov 2026"
+	local -r updated="29 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version ($updated)
 	Creates a shell script with header comments (getopts optional)
@@ -55,7 +53,7 @@ help() {
 
 show_message() {
 	local message="$1"
-	[[ "$VERBOSE" == "$TRUE" ]] && echo "$message"
+	(( VERBOSE == TRUE )) && echo "$message"
 	return 0
 }
 
@@ -90,7 +88,7 @@ import_metadata() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="4.12.26321"
+	local -r version="4.13.26363"
 	local -i noOpt=1
 	local -r optstr=":b:hg:v"
 	local opt script_name template_file OPTARG OPTIND
@@ -107,7 +105,7 @@ main() {
 				show_message "Script name: $script_name"
 				template_file="bash-getopts.txt"
 				show_message "Template: ${template_file##*/}" ;;
-			v ) VERBOSE="$TRUE"
+			v ) VERBOSE=TRUE
 				show_message "Verbose mode enabled." ;;
 			: ) printf "%s Must supply an argument to -%s.\n" "$RED_ERROR" "$OPTARG" >&2
 				help "$E_MISSING_ARG" ;;
