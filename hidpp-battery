@@ -7,8 +7,8 @@
 # Author       : Copyright © 2023 Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 23 Sep 2023
-# Updated      : 18 Nov 2026
-# Version      : 1.14.26322
+# Updated      : 29 Dec 2026
+# Version      : 2.0.26363
 # Comments     :
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -32,7 +32,7 @@ source ~/bin/files/functionlib.bash || {
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="12 Nov 2026"
+	local -r updated="29 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
 	Displays HIDPP battery status.
@@ -53,6 +53,7 @@ sys_class_data() {
 			printf "HID++ battery not present.\n" >&2
 			return "$E_NOT_DETECTED"
 		fi
+
 		local device brand model charge serial
 		device="${hidpp_path##*/}"
 		brand=$(< "$hidpp_path/manufacturer")
@@ -60,6 +61,7 @@ sys_class_data() {
 		charge=$(< "$hidpp_path/capacity")
 		printf -v charge '%-5s' "$charge%"
 		serial=$(< "$hidpp_path/serial_number")
+
 		printf "%-15s %-10s %-6s %-5s %12s\n" "Device name" "Brand" "Model" "Charge" "Serial number"
 		printf "%-15s %-10s %-6s %s %12s\n" "$device" "$brand" "$model" "$charge" "$serial"
 	done
@@ -72,19 +74,22 @@ upower_data() {
 		printf "HID++ battery not present.\n"
 		return "$E_NOT_DETECTED"
 	fi
-	local hidpp_data
-	hidpp_data=$(/usr/bin/upower -i "$(grep hidpp <(/usr/bin/upower -e))")
+
+	local hidpp_data device model charge serial
+	hidpp_data=$(/usr/bin/upower -i "$(grep hidpp < <(/usr/bin/upower -e))")
+	device=$(awk '/native-path/ {print $NF}' <<< "$hidpp_data")
+	model=$(awk '/model/ {print $NF}' <<< "$hidpp_data")
+	charge=$(awk '/percentage/ {print $NF}' <<< "$hidpp_data")
+	serial=$(awk '/serial/ {print $NF}' <<< "$hidpp_data")
+
 	printf "%-17s%-7s%-8s%s\n" "Device name" "Model" "Charge" "Serial number"
-	printf "%-17s%-7s%-8s%s\n" "$(awk '/native-path/ {print $NF}' <<< "$hidpp_data")" \
-	"$(awk '/model/ {print $NF}' <<< "$hidpp_data")" \
-	"$(awk '/percentage/ {print $NF}' <<< "$hidpp_data")" \
-	"$(awk '/serial/ {print $NF}' <<< "$hidpp_data")"
+	printf "%-17s%-7s%-8s%s\n" "$device" "$model" "$charge" "$serial"
 	return 0
 }
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="1.14.26322"
+	local -r version="2.0.26363"
 	local -i exit_code=0
 	local -i noOpt=1
 	local -r optstr=":hsu"
