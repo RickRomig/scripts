@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2023, Richard B. Romig
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.com
 # Created      : 04 Feb 2023
-# Updated      : 17 Nov 2026
-# Version      : 7.9.26321
+# Updated      : 31 Dec 2026
+# Version      : 7.9.26365
 # Comments     : Based on BU USB Backup Tool (Version 1.1) by Joe Collins.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -247,7 +247,7 @@ restore() {
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="17 Nov 2026"
+	local -r updated="31 Dec 2026"
 	cat <<- _HELP_
 ${orange}$script${normal} $version, Updated: $updated
 Backup /etc/ and /home/ directories to an external USB drive.
@@ -285,7 +285,7 @@ _SETUP_
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="7.9.26321"
+	local -r version="7.9.26365"
 	local -i exit_code=0
 	local  opt OPTARG OPTIND loglen
 	[[ -f "$LOGFILE" ]] || echo "${LOGFILE##*/}" > "$LOGFILE"
@@ -295,31 +295,22 @@ main() {
 	box "${script^^} -- USB Backup Tool (Version $version)"
 	while getopts "$optstr" opt; do
 		case "$opt" in
-			b )
-				sudo_login 2
+			b ) sudo_login 2
 				drive_test
 				check_package rsync
 				bu_prep
 				backup
 				sync_drives
-				unmount_usb_drive
-				;;
-			h )
-				help 0
-				;;
-			i )
-				drive_setup
-				;;
-			r )
-				sudo_login 2
+				unmount_usb_drive ;;
+			h ) help 0 ;;
+			i ) drive_setup ;;
+			r ) sudo_login 2
 				drive_test
 				check_package rsync
 				restore
 				sync_drives
-				unmount_usb_drive
-				;;
-			? )
-				printf "%s Invalid option -%s\n" "$RED_ERROR" "$OPTARG" >&2
+				unmount_usb_drive ;;
+			? ) printf "%s Invalid option -%s\n" "$RED_ERROR" "$OPTARG" >&2
 				help "$E_INVALID_ARG"
 		esac
 		exit_code="$?"
