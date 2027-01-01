@@ -7,8 +7,8 @@
 # Author       : Copyright (C) 2023, Richard Romig, Mosfanet
 # Email        : rick.romig@gmail.com | rick.romig@mymetronet.net
 # Created      : 01 Jan 2023
-# Last updated : 17 Nov 2026
-# Version      : 4.9.26321
+# Last updated : 29 Dec 2026
+# Version      : 4.10.26363
 # Comments     : Creates code files in the current working directory
 #              : Templates include GNU GPL v2 license
 # TODO (rick)  :
@@ -30,11 +30,9 @@ source ~/bin/files/functionlib.bash || {
 	exit 1
 }
 
-VERBOSE="$FALSE"
-
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="17 Nov 2026"
+	local -r updated="29 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version ($updated)
 	Creates a C/C++ source code file with descriptive comments
@@ -54,7 +52,7 @@ help() {
 
 show_message() {
 	local -r message="$1"
-	[[ "$VERBOSE" == "$TRUE" ]] && echo "$message"
+	(( VERBOSE == TRUE )) && echo "$message"
 	return 0
 }
 
@@ -87,7 +85,7 @@ import_metadata() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="4.9.26321"
+	local -r version="4.10.26363"
 	local code_file opt template_file OPTARG OPTIND
 	local -i noOpt=1
 	local -r optstr=":c:hp:v"
@@ -103,7 +101,7 @@ main() {
 				file_exists  && help "$E_FILE_EXISTS"
 				show_message "Code file: $code_file"
 				template_file="cpp-template.txt" ;;
-			v ) VERBOSE="$TRUE"
+			v ) VERBOSE=TRUE
 				show_message "Verbose mode enabled." ;;
 			: ) printf "%s Must supply an argument to -%s.\n" "$RED_ERROR" "$OPTARG" >&2
 				help "$E_MISSING_ARG" ;;
@@ -123,4 +121,5 @@ main() {
 	printf "MOTD: "; leave ""
 }
 
+VERBOSE=FALSE
 main "$@"
