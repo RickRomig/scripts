@@ -7,8 +7,8 @@
 # Author       : Copyright © 2026, Richard B. Romig, Mosfanet
 # Email        : rick.romig@gmail | rick.romig@mymetronet.net
 # Created      : 14 Feb 2026
-# Updated      : 10 Dec 2026
-# Version      : 2.6.26344
+# Updated      : 29 Dec 2026
+# Version      : 2.7.26363
 # Comments     : Thanks to Joe Collins and Matt Hartley for the fix to the permissions problem.
 # TODO (Rick)  :
 # License      : GNU General Public License, version 2.0
@@ -32,10 +32,10 @@
 
 help() {
 	local -ri errcode="${1:-1}"
-	local -r updated="10 Dec 2026"
+	local -r updated="29 Dec 2026"
 	cat <<- _HELP_
 	${orange}$script${normal} $version, Upated: $updated
-	Installs Brasero CD/DVD writeer
+	Installs Brasero CD/DVD writer
 
 	${green}Usage:${normal} $script [-hir]
 	${orange}Available options:${normal}
@@ -77,7 +77,7 @@ append_mimeapps() {
 
 # Sound 'pop and click' fix. Set sound card to stay powered on all the time.
 pop_and_click_fix() {
-	sudo tee -a /etc/modprobe.d/alsa-base.conf >/dev/null <<< "options snd-hda-intel power_save=0 power_save_controler=N"
+	sudo tee -a /etc/modprobe.d/alsa-base.conf >/dev/null <<< "options snd-hda-intel power_save=0 power_save_controller=N"
 	return "$?"
 }
 
@@ -116,7 +116,7 @@ remove_brasero() {
 
 main() {
 	local -r script="${0##*/}"
-	local -r version="2.6.26344"
+	local -r version="2.7.26363"
 	local -i exit_code=0
 	local -i reboot_flag=1
 	local -i noOpt=1
